@@ -1,6 +1,6 @@
-PWD c:\Users\Boczekek\Zlew\Projekty i studia\Praca inżynierska\student-docs-latex-template-system_docker-master
+PWD c:\Users\Boczekek\Zlew\Projekty i studia\Praca inżynierska\dokumentacja LaTeX
 INPUT C:\Users\Boczekek\AppData\Local\MiKTeX\miktex\data\le\pdftex\pdflatex.fmt
-INPUT c:\Users\Boczekek\Zlew\Projekty i studia\Praca inżynierska\student-docs-latex-template-system_docker-master\main.tex
+INPUT c:\Users\Boczekek\Zlew\Projekty i studia\Praca inżynierska\dokumentacja LaTeX\main.tex
 OUTPUT main.log
 INPUT F:\Programs\MiKTeX\tex\latex\base\report.cls
 INPUT F:\Programs\MiKTeX\tex\latex\base\report.cls
@@ -432,9 +432,9 @@ INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmb7t.tfm
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmri7t.tfm
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmri7t.tfm
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmri7t.tfm
-OUTPUT main.toc
 INPUT F:\Programs\MiKTeX\fonts\vf\adobe\times\ptmb8t.vf
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmb8r.tfm
+OUTPUT main.toc
 INPUT .\Wstep.tex
 INPUT .\Wstep.tex
 INPUT .\Wstep.tex
@@ -447,13 +447,18 @@ INPUT .\Rozdzial1.tex
 INPUT Rozdzial1.tex
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmr8t.tfm
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmb8t.tfm
+INPUT F:\Programs\MiKTeX\fonts\vf\adobe\times\ptmb8t.vf
+INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmb8r.tfm
+INPUT F:\Programs\MiKTeX\tex\latex\psnfss\ts1ptm.fd
+INPUT F:\Programs\MiKTeX\tex\latex\psnfss\ts1ptm.fd
+INPUT F:\Programs\MiKTeX\tex\latex\psnfss\ts1ptm.fd
+INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmr8c.tfm
+INPUT F:\Programs\MiKTeX\fonts\vf\adobe\times\ptmr8c.vf
 INPUT .\Rozdzial2.tex
 INPUT .\Rozdzial2.tex
 INPUT .\Rozdzial2.tex
 INPUT .\Rozdzial2.tex
 INPUT Rozdzial2.tex
-INPUT F:\Programs\MiKTeX\fonts\vf\adobe\times\ptmb8t.vf
-INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmb8r.tfm
 INPUT .\Rozdzial3.tex
 INPUT .\Rozdzial3.tex
 INPUT .\Rozdzial3.tex
@@ -469,17 +474,12 @@ INPUT .\Rozdzial5.tex
 INPUT .\Rozdzial5.tex
 INPUT .\Rozdzial5.tex
 INPUT Rozdzial5.tex
-INPUT F:\Programs\MiKTeX\tex\latex\psnfss\ts1ptm.fd
-INPUT F:\Programs\MiKTeX\tex\latex\psnfss\ts1ptm.fd
-INPUT F:\Programs\MiKTeX\tex\latex\psnfss\ts1ptm.fd
-INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmr8c.tfm
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmr8t.tfm
 INPUT .\Podsumowanie.tex
 INPUT .\Podsumowanie.tex
 INPUT .\Podsumowanie.tex
 INPUT .\Podsumowanie.tex
 INPUT Podsumowanie.tex
-INPUT F:\Programs\MiKTeX\fonts\vf\adobe\times\ptmr8c.vf
 INPUT F:\Programs\MiKTeX\fonts\vf\adobe\times\ptmr8t.vf
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmr8r.tfm
 INPUT F:\Programs\MiKTeX\fonts\tfm\adobe\times\ptmri8t.tfm

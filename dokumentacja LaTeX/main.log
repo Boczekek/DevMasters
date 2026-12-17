@@ -1,10 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.5.18)  10 DEC 2026 22:03
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.5.18)  17 DEC 2026 22:25
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**"c:/Users/Boczekek/Zlew/Projekty i studia/Praca inÅ¼ynierska/student-docs-latex-template-system_docker-master/main.tex"
-(c:/Users/Boczekek/Zlew/Projekty i studia/Praca inÅ¼ynierska/student-docs-latex-template-system_docker-master/main.tex
+**"c:/Users/Boczekek/Zlew/Projekty i studia/Praca inÅ¼ynierska/dokumentacja LaTeX/main.tex"
+(c:/Users/Boczekek/Zlew/Projekty i studia/Praca inÅ¼ynierska/dokumentacja LaTeX/main.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
 (F:\Programs\MiKTeX\tex/latex/base\report.cls
@@ -1064,33 +1064,71 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 2.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 2.
-)
+ [3
+
+])
 \tf@toc=\write6
 \openout6 = `main.toc'.
 
- [3
-
-] [4] (Wstep.tex) (Rozdzial1.tex [5
+ [4] (Wstep.tex) (Rozdzial1.tex [5
 
 
 ]
 Rozdzia\l  1.
-) (Rozdzial2.tex
+
+Overfull \hbox (1.29027pt too wide) in paragraph at lines 13--15
+[]\T1/ptm/m/n/12 Osi¡gni¦cie gªów-nego celu pracy wy-maga re-ali-za-cji sze-regu ce-lów szcze-gó-ªo-wych, obej-
+ []
+
+
 Underfull \vbox (badness 7944) has occurred while \output is active []
 
  [6
 
-] [7]
+]
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 15.
+ (F:\Programs\MiKTeX\tex/latex/psnfss\ts1ptm.fd
+File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
+)
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [7]
+Overfull \hbox (3.17068pt too wide) in paragraph at lines 39--40
+\T1/ptm/m/n/12 ty-ków opi-suje zna-cze-nie wspól-nego dzia-ªa-nia, wy-miany do-±wiad-cze« oraz wza-jem-nego ucze-
+ []
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [8]
+Overfull \hbox (2.00491pt too wide) in paragraph at lines 49--50
+[]\T1/ptm/m/n/12 Jakich funk-cjo-nal-no-±ci bra-kuje naj-po-pu-lar-niej-szym por-ta-lom spo-ªecz-no-±cio-wym, które
+ []
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [9]
+Overfull \hbox (1.5053pt too wide) in paragraph at lines 65--66
+[]\T1/ptm/m/n/12 Zakres ni-niej-szej pracy obej-muje za-pro-jek-to-wa-nie, im-ple-men-ta-cj¦ oraz we-ry-fi-ka-cj¦ dzia-
+ []
+
+
+Overfull \hbox (2.54532pt too wide) in paragraph at lines 74--75
+[]\T1/ptm/m/n/12 opracowanie funk-cjo-nal-no-±ci umo»-li-wia-j¡-cych ko-mu-ni-ka-cj¦ po-mi¦-dzy u»yt-kow-ni-kami
+ []
+
+) (Rozdzial2.tex [10]
 Rozdzia\l  2.
-) (Rozdzial3.tex [8
+) (Rozdzial3.tex [11
 
 ]
 Rozdzia\l  3.
-) (Rozdzial4.tex [9
+) (Rozdzial4.tex [12
 
 ]
 Rozdzia\l  4.
-) (Rozdzial5.tex [10
+) (Rozdzial5.tex [13
 
 ]
 Rozdzia\l  5.
@@ -1099,49 +1137,45 @@ Overfull \hbox (2.54996pt too wide) in paragraph at lines 2--5
 []\T1/ptm/m/n/12 Rozdziaª przed-sta-wia spo-sób spraw-dze-nia po-praw-no-±ci dzia-ªa-nia roz-wi¡-za-nia oraz ocen¦
  []
 
-LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 14.
-(F:\Programs\MiKTeX\tex/latex/psnfss\ts1ptm.fd
-File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
-)) (Podsumowanie.tex [11
+) (Podsumowanie.tex [14
 
-]) [12
+]) [15
 
 ]
-
-LaTeX Warning: Empty bibliography on input line 254.
-
-LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 258.
-(F:\Programs\MiKTeX\tex/latex/inconsolata\t1zi4.fd
+LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 254.
+ (F:\Programs\MiKTeX\tex/latex/inconsolata\t1zi4.fd
 File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
 )
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 12.0pt on input line 258.
- [13
+(Font)              scaled to size 12.0pt on input line 254.
+ [16
 
 
+{F:/Programs/MiKTeX/fonts/enc/dvips/inconsolata/i4-t1-5.enc}] [17
 
-{F:/Programs/MiKTeX/fonts/enc/dvips/inconsolata/i4-t1-5.enc}] (main.lof)
+
+] (main.lof)
 \tf@lof=\write7
 \openout7 = `main.lof'.
 
- [14
+ [18
 
 ] (main.lot)
 \tf@lot=\write8
 \openout8 = `main.lot'.
 
- [15
+ [19
 
-] [16
+] [20
 
 ] (main.lol)
 \tf@lol=\write9
 \openout9 = `main.lol'.
 
- [17
+ [21
 
 ] (Oswiadczenie.tex
-<rysunki/oswiadczenie.png, id=272, 1004.75375pt x 1318.9275pt>
+<rysunki/oswiadczenie.png, id=302, 1004.75375pt x 1318.9275pt>
 File: rysunki/oswiadczenie.png Graphic file (type png)
 <use rysunki/oswiadczenie.png>
 Package pdftex.def Info: rysunki/oswiadczenie.png  used on input line 6.
@@ -1155,7 +1189,7 @@ See the caption package documentation for explanation.
 Package caption Warning: Unused \captionsetup[lstlisting] on input line 130.
 See the caption package documentation for explanation.
 
-[18
+[22
 
  <./rysunki/oswiadczenie.png (PNG copy)>] (main.aux)
  ***********
@@ -1163,23 +1197,23 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 9A091176C53EF47263B55F64A511F2F5;5618.
+(rerunfilecheck)             Checksum: 29056EBC63374AB1E3A68A3B0D49BE6E;5918.
 Package logreq Info: Writing requests to 'main.run.xml'.
 \openout1 = `main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 35265 strings out of 467691
- 681113 string characters out of 5427484
- 1539645 words of memory out of 5000000
- 63692 multiletter control sequences out of 15000+600000
+ 35295 strings out of 467691
+ 681050 string characters out of 5427484
+ 1539836 words of memory out of 5000000
+ 63714 multiletter control sequences out of 15000+600000
  680842 words of font info for 103 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,8n,117p,1483b,1852s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,8n,117p,1453b,2209s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <F:/Programs/MiKTeX/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb><F:/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><F:/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><F:/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (18 pages, 132000 bytes).
+Output written on main.pdf (22 pages, 152289 bytes).
 PDF statistics:
- 314 PDF objects out of 1000 (max. 8388607)
- 61 named destinations out of 1000 (max. 500000)
- 306 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 345 PDF objects out of 1000 (max. 8388607)
+ 69 named destinations out of 1000 (max. 500000)
+ 314 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -55,6 +55,104 @@
       \endverb
       \warn{\item online entry 'GUS2025' (Netografia.bib): Invalid format '2026-12-6' of date field 'urldate' - ignoring}
     \endentry
+    \entry{kaplan2010}{article}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=79d63985e11c74c107449cb5581be70c}{%
+           family={Kaplan},
+           familyi={K\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=146c7381fa3e25c333d754ee6c0f683b}{%
+           family={Haenlein},
+           familyi={H\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {english}%
+      }
+      \list{location}{1}{%
+        {Amsterdam}%
+      }
+      \list{publisher}{1}{%
+        {Elsevier}%
+      }
+      \strng{namehash}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \strng{fullhash}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \strng{fullhashraw}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \strng{bibnamehash}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \strng{authorbibnamehash}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \strng{authornamehash}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \strng{authorfullhash}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \strng{authorfullhashraw}{cf548dd4af54ff0a9e1ac88d8de4f935}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Business Horizons}
+      \field{number}{1}
+      \field{title}{Users of the world, unite! The challenges and opportunities of Social Media}
+      \field{volume}{53}
+      \field{year}{2010}
+      \field{pages}{59\bibrangedash 68}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1016/j.bushor.2009.09.003
+      \endverb
+    \endentry
+    \entry{boyd2007}{article}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=734cc99a37e2bddba338179aa608630c}{%
+           family={Michele\bibnamedelima boyd},
+           familyi={M\bibinitperiod\bibinitdelim b\bibinitperiod},
+           prefix={danah},
+           prefixi={d\bibinitperiod},
+           prefixun=0}}%
+        {{un=0,uniquepart=base,hash=50df14e060117a060ba48655f80cc2ce}{%
+           family={Ellison},
+           familyi={E\bibinitperiod},
+           given={Nicole\bibnamedelima B.},
+           giveni={N\bibinitperiod\bibinitdelim B\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {english}%
+      }
+      \list{location}{1}{%
+        {Malden, MA}%
+      }
+      \list{publisher}{1}{%
+        {Blackwell Publishing}%
+      }
+      \strng{namehash}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \strng{fullhash}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \strng{fullhashraw}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \strng{bibnamehash}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \strng{authorbibnamehash}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \strng{authornamehash}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \strng{authorfullhash}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \strng{authorfullhashraw}{f330dbb2b266a0b9b0bfa5bf26101219}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Computer-Mediated Communication}
+      \field{number}{1}
+      \field{title}{Social Network Sites: Definition, History, and Scholarship}
+      \field{volume}{13}
+      \field{year}{2007}
+      \field{pages}{210\bibrangedash 230}
+      \range{pages}{21}
+      \verb{doi}
+      \verb 10.1111/j.1083-6101.2007.00393.x
+      \endverb
+    \endentry
     \entry{IBE2025}{online}{}{}
       \name{author}{1}{}{%
         {{un=0,uniquepart=base,hash=fc03d3b683d41c8ed065070e207146ff}{%
@@ -90,6 +188,44 @@
       \verb https://www.ibe.edu.pl/images/BIBLIOTEKA/MBK/kompetencje-cyfrowe-uczniow-w-polsce-analizy-ibe-3.pdf
       \endverb
       \warn{\item online entry 'IBE2025' (Netografia.bib): Invalid format '2026-12-6' of date field 'urldate' - ignoring}
+    \endentry
+    \entry{wenger1998}{book}{}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=101936ee07e3d900ba76ed76ae7c3d90}{%
+           family={Wenger},
+           familyi={W\bibinitperiod},
+           given={Etienne},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {english}%
+      }
+      \list{location}{1}{%
+        {Cambridge}%
+      }
+      \list{publisher}{1}{%
+        {Cambridge University Press}%
+      }
+      \strng{namehash}{101936ee07e3d900ba76ed76ae7c3d90}
+      \strng{fullhash}{101936ee07e3d900ba76ed76ae7c3d90}
+      \strng{fullhashraw}{101936ee07e3d900ba76ed76ae7c3d90}
+      \strng{bibnamehash}{101936ee07e3d900ba76ed76ae7c3d90}
+      \strng{authorbibnamehash}{101936ee07e3d900ba76ed76ae7c3d90}
+      \strng{authornamehash}{101936ee07e3d900ba76ed76ae7c3d90}
+      \strng{authorfullhash}{101936ee07e3d900ba76ed76ae7c3d90}
+      \strng{authorfullhashraw}{101936ee07e3d900ba76ed76ae7c3d90}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{isbn}{9780521430173}
+      \field{title}{Communities of Practice: Learning, Meaning, and Identity}
+      \field{year}{1998}
+      \field{pages}{318}
+      \range{pages}{1}
     \endentry
   \enddatalist
 \endrefsection

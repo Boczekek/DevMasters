@@ -1,15 +1,73 @@
 \chapter{Opis działania systemu}
 
-\section{Środowisko i struktura}
+Działanie prototypu DevMasters przedstawiono na przykładzie dwóch operacji. Pierwszą jest publikacja prośby o~pomoc programistyczną, drugą zaś złożenie i~rozpatrzenie wniosku o~przyznanie rangi dewelopera. Obie operacje rozpoczynają się od wypełnienia podobnego formularza, lecz prowadzą do innych zmian w~bazie danych. Publikowanie postów i~komunikator pozostają na tym etapie w~zakresie projektowanych funkcji.
+
+\section{Środowisko i~struktura}
+
+Lokalne środowisko aplikacji oparto na pakiecie XAMPP. Nagłówek pliku \texttt{DevM.sql} wskazuje, że eksport bazy wykonano za pomocą phpMyAdmin w~wersji 5.2.1 w~środowisku z~serwerem MariaDB 10.4.32 i~PHP 8.2.12. Numery te identyfikują środowisko, w~którym powstał eksport. Ustalenie minimalnych wersji wymaga odrębnego sprawdzenia zgodności aplikacji.
+
+Główny dokument strony powstaje w~pliku \texttt{index.php}. Za wczytywanie zawartości wybranej części portalu odpowiada skrypt \texttt{js/app.js}. Parametry połączenia z~bazą danych wydzielono do pliku \texttt{dbconfig.php}, z~którego korzystają skrypty wykonujące zapytania SQL. Pozwala to zmienić konfigurację połączenia w~jednym miejscu. Poszczególne skrypty nadal samodzielnie nawiązują połączenie i~obsługują wyniki zapytań.
 
 \section{Analiza przepływu danych}
 
+Przebieg publikacji można prześledzić na przykładzie prośby o~poprawienie raportu sprzedaży. Autor wpisuje tytuł, opisuje powtarzające się wiersze raportu i~wskazuje SQL jako technologię związaną z~zadaniem. Po przesłaniu formularza skrypt \texttt{prosba\_dodaj.php} odczytuje te trzy wartości z~żądania. Identyfikator autora pobiera z~sesji, dzięki czemu użytkownik nie musi podawać swojego loginu w~formularzu.
+
+Skrypt zapisuje prośbę w~tabeli \texttt{zlecenia}. Podczas otwierania widoku własnych próśb skrypt \texttt{prosby.php} wybiera wpisy powiązane z~identyfikatorem zalogowanej osoby. W~widoku zleceń obowiązuje warunek przeciwny. Skrypt \texttt{zlecenia.php} pomija własne wpisy użytkownika i~łączy pozostałe rekordy z~tabelą kont, aby pobrać login i~adres poczty elektronicznej każdego autora.
+
+Jeżeli autor uzupełni opis o~przykładowy wynik raportu, zmiana dotyczy jednego rekordu. Przy kolejnym pobraniu listy deweloper otrzyma uzupełnioną treść. Oba widoki odczytują tę samą wartość, więc aplikacja nie musi kopiować poprawionego opisu do osobnego zbioru ofert.
+
 \section{Struktura bazy danych}
+
+Schemat prototypu obejmuje cztery tabele. Na rysunku~\ref{fig:devm-erd} przedstawiono ich powiązania. Oznaczenia PK i~FK wskazują odpowiednio klucz główny i~klucz obcy. Symbol \(0..*\) oznacza, że z~jednym rekordem może być powiązana dowolna liczba rekordów, w~tym również zero.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,encja/.style={draw,align=left,inner sep=6pt},etykieta/.style={font=\small,inner sep=2pt}]
+\node[encja] (r) at (0,0) {\textbf{rangi}\\PK: id\\nazwa};
+\node[encja] (u) at (5,0) {\textbf{users}\\PK: id\\login, haslo, email\\FK: ranga\\status\_zgloszenia};
+\node[encja] (g) at (11,1.55) {\textbf{zgloszenia}\\PK: id\\FK: user\_id\\tytul, opis, tagi};
+\node[encja] (z) at (11,-1.55) {\textbf{zlecenia}\\PK: id\\FK: user\_id\\tytul, opis, tagi, status};
+\draw (r.east) -- node[etykieta,above,pos=.12]{1} node[etykieta,above,pos=.78]{\(0..*\)} (u.west);
+\draw (u.east) -- ++(1.3,0) |- (g.west);
+\draw (u.east) -- ++(1.3,0) |- (z.west);
+\node[etykieta,above right] at (u.east) {1};
+\node[etykieta,above left] at (g.west) {\(0..*\)};
+\node[etykieta,below left] at (z.west) {\(0..*\)};
+\end{tikzpicture}
+\caption{Powiązania tabel w~bazie danych prototypu DevMasters}
+\label{fig:devm-erd}
+\end{figure}
+
+Każde konto ma przypisaną jedną rangę, a~wiele kont może odwoływać się do tego samego rekordu tabeli \texttt{rangi}. W~tabeli \texttt{users} kluczem głównym jest liczbowy identyfikator konta. Dodatkowe ograniczenie unikalności na kolumnie \texttt{login} zapobiega utworzeniu dwóch kont o~tym samym loginie.
+
+W~tabelach \texttt{zlecenia} i~\texttt{zgloszenia} kolumna \texttt{user\_id} wskazuje na klucz główny tabeli \texttt{users}. W~pierwszej relacji użytkownik jest autorem ogłoszenia, w~drugiej wnioskodawcą. W~obu przypadkach powiązanie jest obowiązkowe po stronie wpisu. Konto może natomiast istnieć od chwili rejestracji bez żadnej prośby ani zgłoszenia.
+
+W~schemacie nie wprowadzono ograniczenia unikalności kolumny \texttt{user\_id} w~tabeli zgłoszeń. Oznacza to, że sam klucz obcy nie wyklucza złożenia kilku wniosków przez tę samą osobę. Jeżeli dopuszczalny jest tylko jeden oczekujący wniosek na konto, regułę tę trzeba uwzględnić również przy zapisie danych.
 
 \section{Budowa strony internetowej}
 
+W~dokumencie głównym wydzielono obszar nawigacji oraz element o~identyfikatorze \texttt{main}. Po przygotowaniu dokumentu do obsługi zdarzeń skrypt pobiera treść strony początkowej z~pliku \texttt{home.php}. Przyciski nawigacyjne mają wspólną klasę \texttt{link}. Wartość atrybutu o~tej samej nazwie określa adres skryptu, z~którego należy pobrać kolejny widok.
+
+Po wybraniu przycisku „Prośby” zmienia się zawartość głównego obszaru strony. Elementy nawigacyjne pozostają w~dokumencie. Ma to znaczenie przy zmianie uprawnień użytkownika, ponieważ samo pobranie nowej listy próśb nie powoduje ponownego wykonania kodu PHP, który utworzył menu w~pliku \texttt{index.php}.
+
 \section{Implementacja logiki witryny}
+
+Pole \texttt{ranga} określa uprawnienia konta, a~\texttt{status\_zgloszenia} opisuje stan wniosku. Złożenie wniosku zmienia tylko drugą wartość. Do chwili podjęcia decyzji użytkownik zachowuje dotychczasowe uprawnienia.
+
+Po przesłaniu formularza skrypt \texttt{aplikuj.php} dodaje rekord do tabeli \texttt{zgloszenia} i~ustawia stan wniosku na~1. Akceptacja w~skrypcie \texttt{ap\_accept.php} powoduje usunięcie rozpatrywanego wpisu oraz przypisanie kontu rangi~2 i~stanu zgłoszenia~2. W~przypadku odrzucenia skrypt \texttt{ap\_del.php} usuwa wpis i~przywraca stan~0. Po odrzuceniu na podstawie samego stanu konta nie można rozróżnić odrzuconego wniosku od braku wcześniejszego zgłoszenia.
+
+Usunięcie wpisu i~aktualizację konta wykonano jako dwa odrębne zapytania. Jeżeli pierwsze z~nich powiedzie się, a~drugie zakończy błędem, moderator może utracić dostęp do wniosku, którego stan na koncie nadal wskazuje oczekiwanie. Spełnienie wymagania WN03 wymaga objęcia obu zmian wspólną transakcją i~wycofania ich w~razie niepowodzenia.
 
 \section{Przesyłanie danych}
 
+Listę próśb przeglądarka pobiera w~postaci fragmentu HTML. W~przeciwnym kierunku wysyła metodą POST pola formularza. Wartości pól \texttt{tytul} i~\texttt{opis} trafiają do kolumn o~tych samych nazwach, a~wartość pola \texttt{jezyki} do kolumny \texttt{tagi}.
+
+W~prototypie skrypt dodający prośbę wstawia wartości formularza bezpośrednio do tekstu zapytania SQL. Już zwykły apostrof w~opisie zadania może wówczas zmienić składnię zapytania. Docelowo wartości powinny być przekazywane jako parametry przygotowanej instrukcji. Odrębnym zadaniem jest sprawdzenie, czy tytuł po usunięciu zbędnych odstępów zawiera treść. Samo prawidłowe przekazanie parametru do bazy nie zapewnia spełnienia wymagania WN05.
+
 \section{Interfejs użytkownika}
+
+W~widoku „Prośby” autor zarządza własnymi ogłoszeniami. Od rangi dewelopera (2) menu zawiera również pozycję „Zlecenia”, która prowadzi do ogłoszeń innych osób. Moderator (3) i~administrator (4) mają ponadto dostęp do widoków „Zgłoszenia” i~„Użytkownicy”.
+
+Widok „Zgłoszenia” służy do rozpatrywania wniosków o~przyznanie rangi dewelopera. Akceptacja wniosku zmienia uprawnienia użytkownika i~nie przypisuje mu żadnego zadania.
+
+% Po ukończeniu modułów społecznościowych uzupełnić opis, diagram i ilustracje.

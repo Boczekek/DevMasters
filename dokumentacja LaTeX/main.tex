@@ -38,6 +38,9 @@
 \usepackage{enumitem}
 \setlist{nosep, itemsep=0pt, parsep=0pt, topsep=0pt}
 
+% Utrzymuj punkty listy razem, również gdy punkt zajmuje kilka wierszy.
+\setlist[itemize]{beginpenalty=10000,midpenalty=10000,before={\interlinepenalty=10000\relax}}
+
 % --- Rysunki UML i TikZ ---
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, shapes}

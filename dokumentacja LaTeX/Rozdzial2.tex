@@ -1,13 +1,61 @@
 \chapter{Analiza wymagań i~projekt rozwiązania}
 
-Rozdział drugi poświęcono analizie wymagań oraz opracowaniu projektu portalu społecznościowego DevMasters. W~pierwszej kolejności przewidziano porównanie istniejących rozwiązań pod względem ich przeznaczenia, dostępnych funkcjonalności oraz sposobów wspierania współpracy użytkowników. Na tej podstawie zostaną określone wymagania funkcjonalne i~niefunkcjonalne, a~następnie przedstawione założenia architektury aplikacji oraz uzasadniony wybór stosu technologicznego. Przyjęte założenia będą stanowiły podstawę implementacji i~późniejszej oceny rozwiązania.
+Punktem wyjścia do projektu portalu DevMasters jest rozróżnienie dwóch potrzeb użytkownika. Osoba napotykająca błąd w~programie może szukać wyjaśnienia jego przyczyny lub osoby, która podejmie się poprawienia kodu. W~pierwszym przypadku warto zachować publiczną dyskusję, aby z~odpowiedzi mogli skorzystać kolejni czytelnicy. W~drugim istotne jest określenie zakresu zadania i~umożliwienie kontaktu z~autorem ogłoszenia.
 
 \section{Analiza rynku i~istniejących rozwiązań}
 
+Do porównania wybrano Stack Overflow oraz GitHub Discussions. Kryteriami doboru były związek z~tworzeniem oprogramowania i~odmienne sposoby organizacji dyskusji. W~obu przypadkach przeanalizowano, co stanowi przedmiot rozmowy, jak użytkownik określa jej kontekst oraz w~jaki sposób inni uczestnicy mogą wykorzystać opublikowane informacje.
+
+W~serwisie Stack Overflow punktem wyjścia jest konkretne pytanie. Zgodnie z~zasadami serwisu może ono dotyczyć między innymi problemu programistycznego, algorytmu lub narzędzia używanego podczas tworzenia oprogramowania \parencite{soTopic}. Przykładem jest pytanie o~przyczynę zwracania powtarzających się wierszy przez zapytanie SQL. Do udzielenia odpowiedzi przydatne będą struktura tabel, przykładowe dane oraz oczekiwany wynik. Tak opisany problem może rozpoznać również osoba pracująca nad innym systemem. Znaczenie organizacji pytań i~udziału społeczności w~udzielaniu odpowiedzi omówiono w~badaniu serwisu Stack Overflow \parencite{mamykina2011}.
+
+W~GitHub Discussions kontekst rozmowy wyznacza repozytorium lub organizacja. Dyskusje można uporządkować według kategorii, co pozwala rozdzielić między innymi pytania, ogłoszenia i~propozycje zmian \parencite{ghDiscuss}. Przykładowo propozycja zmiany sposobu wyszukiwania danych może wymagać uzgodnienia oczekiwań kilku osób korzystających z~tego samego projektu. Zachowanie przebiegu rozmowy ułatwia późniejsze odtworzenie powodów podjętej decyzji.
+
+W~DevMasters przyjęto podział treści według celu publikacji. Post ma służyć wymianie doświadczeń, a~ogłoszenie ma opisywać zadanie, przy którym autor potrzebuje pomocy. W~przytoczonym przykładzie tematem postu może być sposób łączenia tabel, natomiast przedmiotem zlecenia może być poprawienie raportu w~konkretnej aplikacji. Z~tego względu w~formularzu zlecenia przewidziano osobne pola na tytuł, opis zadania i~oznaczenia tematyczne.
+
+\Needspace{19\baselineskip}
 \section{Wymagania funkcjonalne}
+
+Wymagania funkcjonalne (WF) określają operacje dostępne dla poszczególnych uczestników portalu. Każdemu wymaganiu przypisano identyfikator umożliwiający powiązanie go ze scenariuszem testowym. Docelowy zakres aplikacji obejmuje następujące funkcje:
+
+\begin{itemize}
+    \item WF01 -- rejestracja konta z~unikalnym loginem, logowanie i~wylogowanie,
+    \item WF02 -- publikowanie postów oraz reagowanie na treści innych autorów,
+    \item WF03 -- przesyłanie wiadomości prywatnych między użytkownikami,
+    \item WF04 -- dodawanie, przeglądanie, edycja i~usuwanie własnych próśb o~pomoc programistyczną,
+    \item WF05 -- przeglądanie zleceń innych autorów przez deweloperów, moderatorów i~administratorów,
+    \item WF06 -- składanie wniosku o~przyznanie rangi dewelopera i~udostępnianie wnioskodawcy informacji o~stanie zgłoszenia,
+    \item WF07 -- akceptacja lub odrzucenie zgłoszenia przez moderatora lub administratora oraz odpowiednia aktualizacja uprawnień konta.
+\end{itemize}
+
+Rozdzielenie wymagań WF04 i~WF05 wynika z~różnych uprawnień do tej samej treści. Po opublikowaniu prośby autor powinien móc poprawić jej opis. Deweloper przeglądający zlecenia powinien zobaczyć zaktualizowany opis, przy czym samo prawo odczytu nie upoważnia go do zmiany treści. Przyznanie autorowi rangi dewelopera rozszerza zakres dostępnych widoków i~pozostawia mu możliwość zarządzania własnymi ogłoszeniami.
 
 \section{Wymagania niefunkcjonalne}
 
+Kryteria oceny dotyczą ochrony danych, spójności zapisów i~obsługi interfejsu. Dla każdego wymagania niefunkcjonalnego (WN) określono warunek, po którym można rozpoznać, czy system zachował się zgodnie z~projektem.
+
+\Needspace{13\baselineskip}
+\begin{itemize}
+    \item WN01 -- kontrola dostępu po stronie serwera, dzięki której próba zmiany cudzej prośby przez użytkownika bez uprawnień nie zmienia jej treści,
+    \item WN02 -- ochrona danych logowania przez przechowywanie w~bazie wyłącznie skrótu hasła i~pominięcie hasła w~danych sesji,
+    \item WN03 -- zachowanie spójności danych przez wycofanie wszystkich zmian konta i~zgłoszenia w~razie przerwania zapisu decyzji o~nadaniu rangi,
+    \item WN04 -- ochrona integralności danych przez odmowę zapisu ogłoszenia z~identyfikatorem nieistniejącego autora,
+    \item WN05 -- wskazanie brakującego tytułu w~formularzu z~zachowaniem wpisanego wcześniej opisu zadania.
+\end{itemize}
+
+Weryfikacja WN01 wymaga porównania danych przed wykonaniem operacji i~po jej zakończeniu. Sam brak przycisku edycji w~widoku dewelopera nie pozwala stwierdzić, czy serwer odrzuci żądanie zmiany cudzego ogłoszenia.
+
 \section{Architektura rozwiązania}
 
+W~projekcie zastosowano architekturę klient--serwer. Przeglądarka odpowiada za prezentację treści i~obsługę formularzy. Serwer WWW przekazuje żądania do skryptów PHP, które odczytują dane sesji, wykonują operacje na bazie danych i~przygotowują odpowiedź. Trwałe dane kont, zgłoszeń i~ogłoszeń przechowuje serwer MariaDB. Taki podział odpowiedzialności pozwala uruchomić serwer WWW i~bazę danych na jednym komputerze w~środowisku lokalnym.
+
+Przyjęto, że moduły obsługi kont i~ogłoszeń korzystają ze wspólnego identyfikatora użytkownika. Dzięki temu zmiana loginu nie wymaga modyfikowania każdego ogłoszenia. O~przynależności wpisu do konta decyduje powiązanie z~jego identyfikatorem, a~aktualny login można pobrać podczas wyświetlania listy zleceń.
+
+Inną zależność stanowi powiązanie modułu zgłoszeń z~nawigacją. Decyzja moderatora dotyczy konta wnioskodawcy, chociaż obie osoby korzystają z~odrębnych sesji. Z~tego względu po zmianie rangi konieczne jest uwzględnienie aktualnych uprawnień wnioskodawcy przy kolejnym sprawdzeniu dostępu. Zmiana zawartości menu w~przeglądarce moderatora nie rozwiązuje tego problemu.
+
 \section{Wybór stosu technologicznego}
+
+Przy wyborze technologii uwzględniono sposób generowania widoków, charakter zależności między danymi oraz możliwość lokalnego uruchomienia aplikacji. Rozważono dwa sposoby wyświetlania listy ogłoszeń. Pierwszy polega na przesłaniu danych w~formacie JSON i~utworzeniu elementów strony w~przeglądarce. Drugi polega na przygotowaniu fragmentu HTML na serwerze i~wstawieniu go do wskazanego obszaru strony.
+
+Wybrano drugi wariant, ponieważ w~prototypie z~listy korzysta jeden klient przeglądarkowy. Skrypt PHP może przygotować widok na podstawie wyniku zapytania SQL, a~metoda \texttt{.load()} biblioteki jQuery umożliwia umieszczenie odpowiedzi w~wybranym elemencie dokumentu \parencite{jqLoad}. Konsekwencją tej decyzji jest powiązanie odpowiedzi serwera z~układem strony. W~przypadku opracowania klienta mobilnego pobierającego wyłącznie dane należałoby udostępnić je w~odrębnym formacie.
+
+Za wyborem relacyjnej bazy danych przemawiają powiązania między kontami i~publikowanymi treściami. W~MariaDB można zapisać dane autora w~jednym rekordzie, wykorzystać klucze obce do kontroli powiązań oraz połączyć dane kilku tabel w~jednym zapytaniu. Do obsługi połączenia z~poziomu PHP wybrano rozszerzenie MySQLi \parencite{phpMysqli}. W~środowisku lokalnym wykorzystano pakiet XAMPP, który udostępnia serwer Apache, PHP i~MariaDB \parencite{xamppWin}.

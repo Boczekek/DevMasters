@@ -54,6 +54,18 @@ Ten projekt służy do kompilacji dokumentów LaTeX w środowisku VS Code z wyko
 
 Instnieje możliwość przeniesienia plików do [Overleaf](https://www.overleaf.com/)
 i praca w tym systemi
+## Kompilacja końcowa zgodna z wymogami edytorskimi INiT
+
+Do przygotowania wersji końcowej zaleca się kompilację za pomocą XeLaTeX w środowisku z zainstalowaną czcionką Times New Roman, np. na Windows z MiKTeX. W katalogu dokumentacji należy wykonać:
+
+```powershell
+latexmk -xelatex main.tex
+```
+
+Bibliografia korzysta z Biber. Latexmk automatycznie uruchomi potrzebne przebiegi kompilacji, jeżeli Biber jest zainstalowany. Dotychczasowy sposób kompilacji za pomocą pdfLaTeX nadal służy do podglądu, ale stosuje krój zbliżony do Times New Roman. W przypadku braku właściwej czcionki XeLaTeX zastosuje TeX Gyre Termes i wyświetli ostrzeżenie. Przed oddaniem pracy należy sprawdzić w PDF-ie zastosowanie właściwej czcionki.
+
+Dokumentacja jest w trakcie opracowania. W wynikach testów, podsumowaniu i abstrakcie należy po zakończeniu projektu zamieścić rzeczywiste wartości i wnioski. Należy też zweryfikować stronę tytułową oraz kompletność i podpis oświadczenia zgodnie z odpowiednimi wzorami uczelni.
+
 ## Rozwiązywanie problemów
 
 - Jeśli kompilacja w Scenariuszu A. nie działa, sprawdź czy Docker Desktop jest uruchomiony, lub terminal to PowerShell.

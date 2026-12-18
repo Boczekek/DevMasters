@@ -1,29 +1,38 @@
-\chapter{Testy i weryfikacja}
-Rozdział przedstawia sposób sprawdzenia poprawności działania rozwiązania oraz ocenę
-uzyskanych rezultatów. Testy skupiają się na weryfikacji kluczowych funkcji i~jakości
-procesu kompilacji.
+\chapter{Testy i~weryfikacja}
+
+Rozdział poświęcono weryfikacji działania projektowanego portalu społecznościowego oraz ocenie zgodności zaimplementowanego rozwiązania z~wymaganiami określonymi na etapie projektowania. Przewidziano przedstawienie metodyki testów, demonstrację działania wybranych funkcjonalności, analizę uzyskanych wyników oraz wskazanie ograniczeń systemu.
 
 \section{Strategia testów}
-Przyjęto podejście oparte na scenariuszach użycia. Każdy scenariusz odpowiada
-konkretnemu wymaganiu funkcjonalnemu lub niefunkcjonalnemu, co pozwala jednoznacznie
-ocenić, czy wymaganie zostało spełnione.
+
+Przewidziano testy oparte na scenariuszach użycia aplikacji, uwzględniające zarówno sytuacje prawidłowego korzystania z~dostępnych funkcjonalności, jak i~przypadki wprowadzania nieprawidłowych danych oraz prób wykonywania operacji bez wymaganych uprawnień. Każdy scenariusz powinien zostać powiązany z~określonym wymaganiem oraz zawierać warunki początkowe, opis przebiegu, oczekiwany rezultat i~wynik uzyskany podczas testu. Wybrane wymagania niefunkcjonalne zostaną zweryfikowane zgodnie z~mierzalnymi kryteriami określonymi w~rozdziale drugim.
 
 \section{Scenariusze weryfikacyjne}
-Zastosowano między innymi następujące scenariusze:
+
+W~zależności od ostatecznej implementacji przewidziano weryfikację następujących obszarów:
+
 \begin{itemize}
-	\item kompilacja dokumentu bez błędów i wygenerowanie pliku PDF,
-	\item ponowna kompilacja z~uwzględnieniem spisu treści i elementów pomocniczych,
-	\item obsługa sytuacji braku uruchomionego Dockera,
-	\item reakcja systemu na błędny zapis w~pliku \LaTeX{}.
+    \item rejestracja i~logowanie użytkownika z~wykorzystaniem poprawnych oraz błędnych danych,
+    \item publikowanie i~modyfikowanie treści oraz dostęp do funkcji społecznościowych,
+    \item przesyłanie wiadomości pomiędzy użytkownikami,
+    \item tworzenie, edytowanie i~przeglądanie ogłoszeń dotyczących zleceń programistycznych,
+    \item składanie i~rozpatrywanie zgłoszeń o~przyznanie rangi dewelopera,
+    \item kontrola uprawnień podczas wykonywania operacji przez użytkowników pełniących różne role,
+    \item walidacja danych wejściowych i~sprawdzenie spójności danych zapisywanych w~relacyjnej bazie danych.
 \end{itemize}
 
-\section{Wyniki testów}
-Wyniki potwierdziły poprawność działania procesu kompilacji oraz czytelność komunikatów
-z~punktu widzenia użytkownika. Zidentyfikowano typowe źródła błędów związane z~treścią
-\LaTeX{} oraz dostępnością środowiska kontenerowego, co uwzględniono w~instrukcjach
-uruchomieniowych.
+% Po ustaleniu ostatecznych wymagań opracować szczegółowe scenariusze,
+% podać środowisko, dane wejściowe i oczekiwane wyniki.
+% W razie potrzeby wyniki pomiarów i pełne dane testowe umieścić w załączniku.
 
-\section{Ograniczenia i możliwości rozwoju}
-Testy nie obejmowały pełnych badań wydajnościowych ani integracji z~systemami ciągłej
-integracji. W~przyszłości możliwe jest rozszerzenie rozwiązania o~automatyczną walidację
-szablonu, raporty z~kompilacji oraz konfigurację zależną od profilu użytkownika.
+\section{Wyniki testów}
+
+% Uzupełnić po przeprowadzeniu testów:
+% zestawić wyniki rzeczywiste z oczekiwanymi i zidentyfikować odstępstwa.
+% Przedstawić przykłady rzeczywistego działania aplikacji z komentarzem
+% oraz omówić uzyskane rezultaty. Nie podawać fikcyjnych wyników.
+
+\section{Ograniczenia i~możliwości rozwoju}
+
+% Uzupełnić po zakończeniu implementacji i testów:
+% wskazać mocne i słabe strony rozwiązania, trudności napotkane w trakcie
+% realizacji projektu oraz uzasadnione kierunki dalszego rozwoju.

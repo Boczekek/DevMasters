@@ -1,17 +1,28 @@
 \documentclass[12pt, a4paper, twoside]{report}
 
 % --- Pakiety podstawowe ---
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-% --- Times New Roman jako czcionka bazowa ---
-\usepackage{mathptmx}
-% --- Dodanie wąskiej czcionki programistycznej ---
-\usepackage[varqu,varl]{zi4} % Inconsolata - smukła, nowoczesna i czytelna czcionka do kodu
+% --- Czcionka zgodna z wymogami INiT ---
+% Do wersji końcowej zalecany XeLaTeX lub LuaLaTeX z zainstalowaną
+% czcionką Times New Roman. pdfLaTeX zachowano dla dotychczasowego środowiska.
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+    \usepackage{mathptmx}
+    \PackageWarningNoLine{DevMasters}{pdfLaTeX uses a Times-compatible font; use XeLaTeX with Times New Roman for the final document}
+\else
+    \usepackage{fontspec}
+    \IfFontExistsTF{Times New Roman}
+        {\setmainfont{Times New Roman}\setsansfont{Times New Roman}}
+        {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Termes}%
+         \PackageWarningNoLine{DevMasters}{Times New Roman unavailable; using TeX Gyre Termes for preview}}
+\fi
 \usepackage[polish]{babel}
 \usepackage{indentfirst, geometry, setspace, graphicx, xcolor, float}
 \usepackage{etoolbox}
 \geometry{inner=3cm, outer=2.5cm, tmargin=2.5cm, bmargin=2.5cm}
 \setlength{\parindent}{0.75cm}
+\setlength{\parskip}{0pt}
 \usepackage{chngcntr}
 
 % --- POPRAWKA 1: Globalna interlinia ---
@@ -35,14 +46,11 @@
 \titleformat{\section}[hang]{\normalfont\fontsize{14}{18}\selectfont\bfseries}{\thesection.}{0.5em}{}
 \titleformat{\subsection}[hang]{\normalfont\fontsize{14}{18}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
 
-% --- Odstępy przed ponad i po nagłówkach, sekcji i podsekcji ---
-% - 0pt: pierwszy parametr brak odstępu przed 
-% - 0pt: drugi parametr brak odstępu po nagłówku rozdziału
-% - 12pt: trzeci parametr odstęp po nagłówku rozdziału
+% --- Odstępy przed i po nagłówkach oraz wcięcie pierwszego akapitu ---
 
-\titlespacing*{\chapter}{0pt}{0pt}{12pt}      % Rozdział: brak odstępu przed, 12pt po
-\titlespacing*{\section}{0pt}{6pt}{6pt}       % Sekcja: 6pt przed i 6pt po
-\titlespacing*{\subsection}{0pt}{6pt}{6pt}    % Podsekcja: 6pt przed i 6pt po
+\titlespacing{\chapter}{0pt}{12pt}{12pt}      % Rozdział: 12pt przed i po
+\titlespacing{\section}{0pt}{6pt}{6pt}       % Sekcja: 6pt przed i po
+\titlespacing{\subsection}{0pt}{6pt}{6pt}    % Podsekcja: 6pt przed i po
 
 % --- Formatowanie tytułów spisów (LOF, LOT, LOL) ---
 \usepackage{tocloft}
@@ -55,32 +63,33 @@
 % Usunięcie nadmiernego odstępu przed spisem treści
 \cftsetindents{chapter}{0em}{1.15em}
 \setlength{\cftchapnumwidth}{1em}
-\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftbeforetoctitleskip}{12pt}
+\setlength{\cftaftertoctitleskip}{12pt}
 % Odstępy przed i po tytułach spisów rysunków i tabel
-\setlength{\cftbeforeloftitleskip}{0pt}
-\setlength{\cftafterloftitleskip}{6pt}
-\setlength{\cftbeforelottitleskip}{0pt}
-\setlength{\cftafterlottitleskip}{6pt}
+\setlength{\cftbeforeloftitleskip}{12pt}
+\setlength{\cftafterloftitleskip}{12pt}
+\setlength{\cftbeforelottitleskip}{12pt}
+\setlength{\cftafterlottitleskip}{12pt}
 
 % --- Konfiguracja podpisów ---
 \usepackage{caption}
+\addto\captionspolish{\renewcommand{\figurename}{Rysunek}\renewcommand{\tablename}{Tabela}}
+\DeclareCaptionFont{initcaption}{\fontsize{11pt}{13pt}\selectfont}
 % Tabele: Tytuł nad tabelą, format "Tabela 1" <enter> "Tytuł" (bez kropki)
 \captionsetup[table]{
     labelsep=newline,
     justification=raggedright,
     singlelinecheck=false,
-    font={small,normalfont},
-    labelfont={small,normalfont},
+    font={normalfont,initcaption},
+    labelfont={normalfont,initcaption},
     skip=6pt
 }
-% Rysunki: Format "Rysunek X. Tytuł" (z kropką), label pochylony
-\DeclareCaptionLabelFormat{figureitalic}{\textit{#1 #2}}
+% Rysunki: format "Rysunek X. Tytuł" (bez pochylenia etykiety)
 \captionsetup[figure]{
     labelsep=period,
     justification=raggedright,
     singlelinecheck=false,
-    font={small,normalfont},
-    labelformat=figureitalic,
+    font={normalfont,initcaption},
     skip=6pt
 }
 
@@ -88,13 +97,13 @@
 \newcommand{\sourcefig}[1]{%
     \vspace{-6pt}
     \begin{flushright}
-    {\footnotesize\slshape Źródło: #1}
+    {\fontsize{10pt}{12pt}\selectfont\itshape Źródło: #1}
     \end{flushright}
 }
 \newcommand{\sourcetab}[1]{%
     \vspace{-6pt}
     \begin{flushright}
-    {\footnotesize\slshape Źródło: #1}
+    {\fontsize{10pt}{12pt}\selectfont\itshape Źródło: #1}
     \end{flushright}
 }
 
@@ -106,13 +115,30 @@
 \setlength{\floatsep}{12pt plus 2pt minus 2pt}
 
 % --- Globalna czcionka w tabelach (10 pkt) ---
-\AtBeginEnvironment{tabular}{\fontsize{10}{12}\selectfont}
+\AtBeginEnvironment{tabular}{\setstretch{1}\fontsize{10pt}{12pt}\selectfont}
+\AtBeginEnvironment{tabularx}{\setstretch{1}\fontsize{10pt}{12pt}\selectfont}
+\AtBeginEnvironment{longtable}{\setstretch{1}\fontsize{10pt}{12pt}\selectfont}
 
 % --- Bibliografia ---
-\usepackage[backend=biber, style=authoryear, sorting=nyt]{biblatex}
+\usepackage[
+    backend=biber,
+    style=authoryear,
+    sorting=nyt,
+    sortcites=true,
+    giveninits=true,
+    maxcitenames=2,
+    mincitenames=1,
+    maxbibnames=99,
+    uniquename=init,
+    urldate=short
+]{biblatex}
+% W spisie literatury: nazwisko, inicjał; w odsyłaczach: nazwisko i rok.
+\DeclareNameAlias{sortname}{family-given}
+\DeclareFieldFormat[article,inproceedings]{title}{#1}
+\DeclareFieldFormat[online]{title}{\mkbibemph{#1}}
 \addbibresource{Bibliografia.bib}
 \addbibresource{Netografia.bib}
-\renewcommand*{\nameyeardelim}{\addcomma\space}
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
 
 % --- Listingi ---
 \usepackage{booktabs, listings}
@@ -124,8 +150,8 @@
     labelsep=period,
     justification=raggedright,
     singlelinecheck=false,
-    font={small,normalfont},
-    labelfont={small,normalfont},
+    font={normalfont,initcaption},
+    labelfont={normalfont,initcaption},
     skip=6pt
 }
 % Nazwa spisu listingów
@@ -143,9 +169,9 @@
 % --- Listingi ---
 \lstset{
     backgroundcolor=\color{gray!10}, 
-    % \small i Inconsolata (\ttfamily) sprawią, że kod będzie bardzo zwarty
-    basicstyle=\small\ttfamily\setstretch{0.9}, 
-    columns=fullflexible,    % Najmocniejsze zwężenie odstępów między literami
+    % Czcionka i interlinia zgodne z dokumentacją; bez ściskania znaków.
+    basicstyle=\small\rmfamily\setstretch{1}, 
+    columns=fullflexible,
     keepspaces=true, 
     breaklines=true, 
     tabsize=4,               % Standardowa szerokość tabulacji
@@ -178,7 +204,7 @@
 
 % --- Formatowanie spisu rysunków (LOF) ---
 % Aby wyglądał: "Rysunek 1. Topologia sieci przedsiębiorstwa, opracowanie własne ................................... 23"
-\renewcommand{\cftfigpresnum}{\itshape Rysunek }
+\renewcommand{\cftfigpresnum}{Rysunek }
 \renewcommand{\cftfigaftersnum}{.\ \normalfont}
 \setlength{\cftfignumwidth}{4.5em}
 \renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}
@@ -186,7 +212,7 @@
 
 % --- Formatowanie spisu tabel (LOT) ---
 \renewcommand{\cfttabpresnum}{Tabela }
-\renewcommand{\cfttabaftersnum}{.\ }
+\renewcommand{\cfttabaftersnum}{\ }
 \setlength{\cfttabnumwidth}{4.5em}
 \renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
 \renewcommand{\cfttabpagefont}{\normalfont}
@@ -214,10 +240,13 @@
 
 % --- Numeracja stron na dole, na środku ---
 \usepackage{fancyhdr}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyfoot[C]{\fontsize{10pt}{12pt}\selectfont\thepage}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+}
 \pagestyle{plain}
-\fancyhf{}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0pt}
 
 \begin{document}
 
@@ -255,22 +284,31 @@
 
 \clearpage
 \phantomsection
+\begingroup
+\raggedright
 \printbibliography[title={Netografia}, type=online, heading=bibintoc]
+\endgroup
 
-% 6. Spis rysunków
-\clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{\listfigurename}
-\listoffigures
+% 6. Spis rysunków (jeżeli występują numerowane rysunki)
+\ifnum\value{figure}>0\relax
+    \clearpage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{\listfigurename}
+    \listoffigures
+\fi
 
-% 7. Spis tabel
-\clearpage
-\phantomsection 
-\addcontentsline{toc}{chapter}{\listtablename}
-\listoftables
+% 7. Spis tabel (jeżeli występują numerowane tabele)
+\ifnum\value{table}>0\relax
+    \clearpage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{\listtablename}
+    \listoftables
+\fi
 
-% 8. Spis listingów
-\lstlistoflistings
+% 8. Spis listingów (jeżeli występują numerowane listingi)
+\ifnum\value{lstlisting}>0\relax
+    \lstlistoflistings
+\fi
 
 % 9. Oświadczenie
 \chapter*{Oświadczenie}

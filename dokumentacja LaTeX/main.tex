@@ -20,6 +20,12 @@
 \usepackage[polish]{babel}
 \usepackage{indentfirst, geometry, setspace, graphicx, xcolor, float}
 \usepackage{etoolbox}
+\usepackage{needspace}
+% Nie rozciągaj pionowych odstępów, gdy nagłówek przechodzi na nową stronę.
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 \geometry{inner=3cm, outer=2.5cm, tmargin=2.5cm, bmargin=2.5cm}
 \setlength{\parindent}{0.75cm}
 \setlength{\parskip}{0pt}
@@ -51,6 +57,10 @@
 \titlespacing{\chapter}{0pt}{12pt}{12pt}      % Rozdział: 12pt przed i po
 \titlespacing{\section}{0pt}{6pt}{6pt}       % Sekcja: 6pt przed i po
 \titlespacing{\subsection}{0pt}{6pt}{6pt}    % Podsekcja: 6pt przed i po
+
+% Zostaw miejsce na nagłówek i początek tekstu bez blokowania całej sekcji.
+\AddToHook{cmd/section/before}{\Needspace{5\baselineskip}}
+\AddToHook{cmd/subsection/before}{\Needspace{5\baselineskip}}
 
 % --- Formatowanie tytułów spisów (LOF, LOT, LOL) ---
 \usepackage{tocloft}

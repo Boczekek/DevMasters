@@ -1,21 +1,8 @@
 <?php
-    include 'dbconfig.php';
+if (!defined('DEVMASTERS')) {
+    header('Location: index.php?p=mine', true, 303);
+    exit;
+}
 
-    $tytul = $_POST['tytul'];
-    $opis = $_POST['opis'];
-    $tagi = $_POST['jezyki'];
-    $id = $_POST['id'];
-
-    $conn = new mysqli($server, $user, $password, $dbname); 
-    if ($conn->connect_error) {
-        die("Błąd połączenia z BD: " . $conn->connect_error);
-    }
-
-    $zapytanie = "UPDATE `zlecenia` SET `tytul` = '$tytul', `opis` = '$opis', `tagi` = '$tagi' WHERE `zlecenia`.`id` = $id;";
-
-   
-    $result = $conn->query($zapytanie);
-
-    $conn->close();
-
-    ?>
+check(one('SELECT id FROM zlecenia WHERE user_id=? AND id=?',$uid,$id));
+queryDB('UPDATE zlecenia SET tytul=?,opis=?,tagi=? WHERE user_id=? AND id=?',$title,$body,$tags,$uid,$id);

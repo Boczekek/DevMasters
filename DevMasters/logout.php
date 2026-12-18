@@ -1,8 +1,9 @@
-<script>
-    location.reload();
-</script>
-<?PHP
-session_start();
+<?php
+if (!defined('DEVMASTERS')) {
+    header('Location: index.php?p=feed', true, 303);
+    exit;
+}
+
+$_SESSION=[];
 session_destroy();
-echo "jesteś wylogowany<br>";
-?>
+redirectTo('index.php');

@@ -1,92 +1,47 @@
-<div class="center">
-        <h2>Twoje prośby</h3>
-    <div class="okno">
-        <?PHP
-            session_start();
-            if(isset($_SESSION['login'])){
-        ?>
-        <div class="center">
-            <h3>Poproś o napisanie kodu</h3><br>
-            <button type="button" id="utworz" class="baton gradient" >Utwórz prośbę</button>
+<?php
+if (!defined('DEVMASTERS')) {
+    header('Location: index.php?p=mine', true, 303);
+    exit;
+}
+
+include __DIR__ . '/prosba_edit.php';
+function jobs($page) {
+    global $me,$uid,$role,$q,$offset,$nav;
+    $mine=$page==='mine';
+    $review=$page==='applications';
+    echo '<h1>'.$nav[$page].'</h1>';
+    if($mine): ?>
+        <section><details <?=($_POST['op']??'')==='job' && empty($_POST['id'])?'open':''?>><summary>Dodaj prośbę</summary><?php jobForm('job'); ?></details>
+        <?php if($role===1): if($me['status_zgloszenia']==1): ?>
+        <p>Twój wniosek o rangę dewelopera czeka na decyzję.</p>
+        <?php else: ?><details <?=($_POST['op']??'')==='apply'?'open':''?>><summary>Złóż wniosek o rangę dewelopera</summary><?php jobForm('apply'); ?></details>
+        <?php endif; endif ?></section>
+    <?php endif;
+    if ($review) {
+        include __DIR__ . '/aplikacje.php';
+    } elseif (!$mine) {
+        include __DIR__ . '/zlecenia.php';
+    } else {
+        $table = 'zlecenia';
+        $filter = 'j.user_id=?';
+    }
+    $list=rows("SELECT j.*,u.login,r.nazwa FROM $table j JOIN users u ON u.id=j.user_id JOIN rangi r ON r.id=u.ranga
+        WHERE $filter AND LOCATE(?,CONCAT_WS(' ',j.tytul,j.opis,j.tagi,u.login))>0 ORDER BY j.id DESC LIMIT 13 OFFSET $offset",$uid,$q);
+    if(!$list) echo '<section>Brak wpisów do wyświetlenia.</section>';
+    foreach(array_slice($list,0,12) as $j): $jid=$j['id']; ?>
+        <article>
+        <?php if(!$mine) echo userLink(['id'=>$j['user_id']]+$j); ?>
+        <h2><?=h($j['tytul'])?></h2><p class="body"><?=h($j['opis'])?></p><small><?=h($j['tagi'])?></small>
+        <div class="row">
+        <?php if($review): ?>
+        <?=button('approve',$jid,'Przyznaj rangę','primary')?><?=button('reject',$jid,'Odrzuć')?>
+        <?php elseif($mine): ?>
+        <small><?=$j['status']?'Zamknięta':'Otwarta'?></small>
+        <?=button('close',$jid,$j['status']?'Otwórz ponownie':'Zamknij')?><?=button('deletejob',$jid,'Usuń','danger')?>
+        <?php else: ?><a class="btn primary" href="?p=chat&id=<?=$j['user_id']?>&job=<?=$jid?>">Napisz do autora</a><?php endif ?>
         </div>
-        <?PHP
-        } 
-        else{
-        ?>
-        <div class="center">
-            <h3>Aby utworzyć prośbę o napisanie kodu musisz się zalogować</h3><br>
-            <button type="button" onclick="location.href='login.html'" class="baton gradient" >Zaloguj się</button>
-        </div>
-        <?PHP };
-        ?>
-    </div>
-    <?php
-        include 'dbconfig.php';
-        if(isset($_SESSION['login'])){
-            $conn = new mysqli($server, $user, $password, $dbname);
-            if ($conn->connect_error) {
-                die("Błąd połączenia z BD: " . $conn->connect_error);
-            }
-            $user_id = $_SESSION['id'];
-            $zapytanie = "SELECT * FROM zlecenia WHERE user_id = '$user_id';";
-
-            $result = $conn->query($zapytanie);
-
-            if ($result->num_rows > 0) {
-                while ($row = $result->fetch_assoc()) {
-                        $opis = $row["opis"];
-                        if (strlen($opis) > 500)
-                            $opis = substr($opis, 0, 500) . '...';
-
-                        echo "<div class='okno'>";
-                        echo "<h3>".$row["tytul"]."</h3>";
-                        echo "<p>".nl2br(htmlspecialchars($opis))."</p>";
-                        echo "<p class='smol'>Tagi: ".$row["tagi"]."</p><br>";
-                        echo "<button type='button' class='baton outline edit' data-id='".$row["id"]."'>Edytuj</button>";
-                        echo "<button type='button' class='baton outline del' data-id='".$row["id"]."'>Usuń</button>";
-                        echo "</div>";
-                }
-            }
-            $conn->close();
-        };
-        ?>
-</div>
-
-<script>
-    $(document).ready(function () {
-    
-        $(".edit").click(function () {
-            const id = $(this).data("id");
-            $("#main").load("prosba_edit.php?id=" + id);
-        });        
-
-        $("#utworz").click(function () {
-            $("#main").load("prosba.html");
-        });
-
-    }); 
-</script>
-<script>
-$(document).ready(function(){
-    $(".del").click(function (event) {
-        event.preventDefault();
-
-        if (!confirm("Czy na pewno chcesz usunąć tą prośbę?")) return;
-
-        var button = $(this);
-        var userId = button.data("id");
-
-        $.ajax({
-            url: "prosba_del.php",
-            type: "POST",
-            data: { id: userId },
-            success: function (response) {
-                button.closest("div").remove();
-            },
-            error: function () {
-                alert("Wystąpił błąd podczas usuwania prośby.");
-            }
-        });
-    });
-});
-</script>
+        <?php if($mine): ?><details <?=($_POST['id']??0)==$jid?'open':''?>><summary>Edytuj prośbę</summary><?php jobForm('job',$j); ?></details><?php endif ?>
+        </article>
+    <?php endforeach; pager($list);
+}
+jobs($page);

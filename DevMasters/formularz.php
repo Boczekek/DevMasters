@@ -1,0 +1,18 @@
+<?php
+if (!defined('DEVMASTERS')) {
+    header('Location: index.php?p=login', true, 303);
+    exit;
+}
+
+function authForm($page) {
+    $new=$page==='register'; ?>
+    <section><h1><?=$new?'Utwórz konto':'Zaloguj się'?></h1>
+    <form method="post"><?=token($page)?>
+    <label>Login<input name="login" required autocomplete="username" maxlength="50" value="<?=h($_POST['login']??'')?>"></label>
+    <?php if($new): ?><label>E-mail<input name="email" type="email" autocomplete="email" maxlength="50" required value="<?=h($_POST['email']??'')?>"></label><?php endif ?>
+    <label>Hasło<?=$new?' (minimum 8 znaków)':''?><input type="password" name="password" required autocomplete="<?=$new?'new':'current'?>-password" <?=$new?'minlength="8"':''?>></label>
+    <div class="row"><button class="primary"><?=$new?'Załóż konto':'Zaloguj się'?></button>
+    <a class="accent" href="?p=<?=$new?'login':'register'?>"><?=$new?'Mam już konto':'Utwórz konto'?></a></div>
+    </form></section>
+<?php }
+authForm($page);

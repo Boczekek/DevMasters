@@ -1,73 +1,19 @@
-<script>
-$(document).ready(function(){
-    $("#myTable").on("click", ".del", function(event){
-        event.preventDefault();
+<?php
+if (!defined('DEVMASTERS')) {
+    header('Location: index.php?p=people', true, 303);
+    exit;
+}
 
-        if (!confirm("Czy na pewno chcesz usunąć tego użytkownika?")) return;
-
-        var button = $(this);
-        var userId = button.data("id");
-
-        $.ajax({
-            url: "user_del.php",
-            type: "POST",
-            data: { id: userId },
-            success: function (response) {
-                button.closest("tr").remove();
-            },
-            error: function () {
-                alert("Wystąpił błąd podczas usuwania użytkownika.");
-            }
-        });
-    });
-});
-</script>
-
-<div class="center">
-    <h1>Użytkownicy</h1>
-    <table id="myTable">
-        <?php
-        include 'dbconfig.php';
-        session_start();
-        $conn = new mysqli($server, $user, $password, $dbname);
-        if ($conn->connect_error) {
-            die("Błąd połączenia z BD: " . $conn->connect_error);
-        }
-
-        $zapytanie = "SELECT users.id, users.login, users.email, users.ranga, rangi.nazwa AS ranga_nazwa FROM users INNER JOIN rangi ON users.ranga = rangi.id ORDER BY users.ranga DESC;";
-
-        $result = $conn->query($zapytanie);
-
-        if ($result->num_rows > 0) {
-            echo
-            "<thead>
-                <tr>
-                    <th>Lp.</th>
-                    <th>Login</th>
-                    <th>Ranga</th>"; if(isset($_SESSION['login']) && $_SESSION['ranga']>2){echo "
-                    <th>Akcja</th>"; }; echo
-                "</tr>
-            </thead>
-            <tbody>";
-            $licznik = 1;
-            while ($row = $result->fetch_assoc()) {
-                $ranga = $row["ranga_nazwa"];
-                echo "<tr><td>" . $licznik++ . "</td><td>" . $row["login"] . "</td><td class='$ranga'>" . $row["ranga_nazwa"] . "</td>";
-
-                if(isset($_SESSION['login']) && $_SESSION['ranga']>2 && $row["ranga"]<$_SESSION['ranga']){
-                    echo "<td class='center'><a href='#' class='del' data-id='".$row["id"]."'>Usuń</a></td>";
-                }
-                else if(isset($_SESSION['login']) && $_SESSION['ranga']==3) echo "<td class='center gray'>Brak uprawnień</td>";
-                else if(isset($_SESSION['login']) && $_SESSION['ranga']==4) echo "<td></td>";
-
-                echo "</tr>\n";
-            }
-        } else {
-            echo "0 results";
-        }
-
-        $conn->close();
-        ?>
-    </tbody>
-</table>
-</div>
+function people($manage=false) {
+    global $q,$offset,$role,$uid;
+    echo '<h1>'.($manage?'Zarządzaj kontami':'Społeczność').'</h1>';
+    $list=rows("SELECT u.id,u.login,u.ranga,u.bio,r.nazwa FROM users u JOIN rangi r ON r.id=u.ranga WHERE LOCATE(?,u.login)>0 ORDER BY u.id DESC LIMIT 13 OFFSET $offset",$q);
+    if(!$list) echo '<p>Brak osób spełniających kryteria.</p>';
+    foreach(array_slice($list,0,12) as $u): ?>
+    <article><div class="row"><?=userLink($u)?>
+    <?php if($manage && $u['ranga']<$role): echo button('deleteuser',$u['id'],'Usuń konto','danger');
+    elseif($uid && $uid!=$u['id']): ?><a href="?p=chat&id=<?=$u['id']?>" class="btn">Napisz</a><?php endif ?></div>
+    <?php if($u['bio']): ?><p class="body"><?=h($u['bio'])?></p><?php endif ?></article>
+    <?php endforeach; pager($list);
+}
+people($page === 'users');

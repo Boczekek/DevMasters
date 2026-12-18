@@ -1,108 +1,64 @@
-<h1>Home</h1>
-<div class="grid">
-    <?PHP
-    include 'dbconfig.php';
-    session_start();
+<?php
+if (!defined('DEVMASTERS')) {
+    header('Location: index.php?p=feed', true, 303);
+    exit;
+}
 
-    $conn = new mysqli($server, $user, $password, $dbname);
-        if ($conn->connect_error) {
-            die("Błąd połączenia z BD: " . $conn->connect_error);
-        }
-
-    if(!isset($_SESSION['login'])){
+function composer($post=null) {
+    global $me;
+    $editing=$post!==null;
+    $old=($_POST['op']??'')===($editing?'edit':'post') && ($_POST['id']??0)==($post['id']??0);
     ?>
-    <div class="okno witaj">
-        <div class="content">
-            <h1>Witaj!</h1>
-            <h3>Dołącz do unikalnej społeczności dla pasjonatów oprogramowania!</h3>
-            <p>Zarejestruj się aby dołączyć do dyskusji, składać prośby o napisanie kodu lub aby aplikować jako developer.</p>
-            <button onclick="location.href='register.html'" class="baton register" type="button">Zarejestruj się</button>
-        </div>
-        <img src="images/icon.png" alt="logo" class="logo">
-    </div>
-    <?PHP }
-    else{
-        $user_id = $_SESSION['id'];
-
-        $zapytanie = "SELECT users.id, users.login, users.haslo, users.ranga, users.email, users.status_zgloszenia, rangi.nazwa AS 'nazwa_rangi' FROM users INNER JOIN rangi ON users.ranga = rangi.id WHERE users.id='$user_id'";
-
-        $result = $conn->query($zapytanie);
-
-        if ($result->num_rows > 0) {
-
-        while ($row = $result->fetch_assoc()) {
-            $_SESSION['login'] = $row['login'];
-            $_SESSION['haslo'] = $row['haslo'];
-            $_SESSION['id'] = $row['id'];
-            $_SESSION['ranga'] = $row['ranga'];
-            $_SESSION['nazwa_rangi'] = $row['nazwa_rangi'];
-            $_SESSION['email'] = $row['email'];
-            $_SESSION['status_zgloszenia'] = $row['status_zgloszenia'];
-            }
-        };
-    };
-    if(isset($_SESSION['login'])){
-    ?>
-    <div class="okno">
-        <h1>Witaj ponownie <?PHP echo "<span class='" . $_SESSION['nazwa_rangi']. "'>" . $_SESSION['login'] . "</span>";?></h1>
-        <h3>Miło cię znowu widzieć!</h3>
-    </div>
-    <?PHP };
-    if(isset($_SESSION['login']) && $_SESSION['ranga']<2 && $_SESSION['status_zgloszenia']==0){
-    ?>
-    <div class="okno developer">
-        <h1>Dołącz do grona developerów!</h1>
-        <p>Jako zweryfikowany developer możesz wykonywać zlecenia na napisanie kodu i zbierać za to punkty. Przekonaj nas w formularzu, że jesteś dobrym developerem i pomagaj innym.</p>
-        <button id="aplikuj" class="baton gradient aplikuj" type="button">Zostań developerem</button>
-    </div>
-    <?PHP
+    <form method="post" class="composer"><?=token($editing?'edit':'post',$post['id']??0)?>
+    <div class="compose"><?=avatar($me)?><textarea name="body" aria-label="Treść posta" placeholder="Nad czym dziś pracujesz?" maxlength="4000" required><?=h($old?$_POST['body']:($post['body']??''))?></textarea></div>
+    <div class="row"><input aria-label="Tagi" name="tags" maxlength="120" placeholder="# Dodaj tagi, np. PHP, SQL" value="<?=h($old?$_POST['tags']:($post['tags']??''))?>">
+    <button class="primary"><?=$editing?'Zapisz':'Opublikuj'?></button></div></form>
+<?php }
+function feed($author=0) {
+    global $uid,$role,$page,$q,$offset;
+    $following=$page==='following';
+    echo '<h1>'.($author?'Posty użytkownika':($following?'Obserwowani':'Tablica')).'</h1>';
+    if($q!=='') echo '<p>Wyniki dla „'.h($q).'” · <a class="accent" href="?p=people&q='.rawurlencode($q).'">Szukaj wśród osób</a></p>';
+    if($uid && !$author && !$following && $q==='') {echo '<section>';composer();echo '</section>';}
+    $where=$following?' AND EXISTS(SELECT 1 FROM follows f WHERE f.follower=? AND f.followed=p.user_id)':'';
+    $args=[$uid,$author,$author,ltrim($q,'#')];
+    if($following) $args[]=$uid;
+    $list=rows("SELECT p.*,u.login,r.nazwa,
+       (SELECT COUNT(*) FROM likes WHERE post_id=p.id) AS total,
+       EXISTS(SELECT 1 FROM likes WHERE post_id=p.id AND user_id=?) AS liked
+       FROM posts p JOIN users u ON u.id=p.user_id JOIN rangi r ON r.id=u.ranga
+       WHERE (?=0 OR p.user_id=?) AND LOCATE(?,CONCAT_WS(' ',p.body,p.tags,u.login))>0 $where
+       ORDER BY p.id DESC LIMIT 13 OFFSET $offset",...$args);
+    if(!$list) {
+        $hint=$q!==''?'Spróbuj innego hasła.':($following?'Obserwuj osoby, aby czytać ich posty w tym miejscu.':
+            ($author?'Ten profil nie zawiera jeszcze postów.':'Zacznij od pytania o kod lub pokaż swój projekt.'));
+        echo '<section class="empty">'.icon('chat').'<h2>Brak postów</h2><p>'.$hint.'</p><a class="accent" href="'.($q!==''?'index.php':'?p=people').'">'.($q!==''?'Wyczyść wyszukiwanie':'Poznaj społeczność').' →</a></section>';
     }
-    else if(!isset($_SESSION['login'])){
-    ?>
-    <div class="okno developer">
-        <h1>Dołącz do grona developerów!</h1>
-        <p>Jako zweryfikowany developer możesz wykonywać zlecenia na napisanie kodu i zbierać za to punkty. Przekonaj nas w formularzu, że jesteś dobrym developerem i pomagaj innym.</p>
-        <button onclick="location.href='login.html'" class="baton gradient aplikuj" type="button">Zostań developerem</button>
-    </div>
-    <?PHP };
-    ?>
-    <div class="okno center">
-        <h1>Tylu mamy developerów:</h1>
-        <p class="large Developer"><?PHP
-        $zapytanie3 = "SELECT COUNT(id) AS 'liczbaD' FROM users WHERE ranga = '2'";
-        $result = $conn->query($zapytanie3);
-        while ($row = $result->fetch_assoc()) {
-        $liczbaD = $row['liczbaD'];
-        echo $liczbaD;
-        }?></p>
-    </div>
-    <div class="okno center">
-        <h1>Tylu nas jest łącznie:</h1>
-        <p class="large Użytkownik"><?PHP
-        $zapytanie2 = "SELECT COUNT(id) AS 'liczbaU' FROM users";
-        $result = $conn->query($zapytanie2);
-        while ($row = $result->fetch_assoc()) {
-        $liczbaU = $row['liczbaU'];
-        echo $liczbaU;
-        }?></p>
-    </div>
-    <div class="okno center">
-        <h1>Tyle mamy zleceń:</h1>
-        <p class="large Moderator"><?PHP
-        $zapytanie4 = "SELECT COUNT(id) AS 'liczbaZ' FROM zlecenia";
-        $result = $conn->query($zapytanie4);
-        while ($row = $result->fetch_assoc()) {
-        $liczbaZ = $row['liczbaZ'];
-        echo $liczbaZ;
-        }?></p>
-    </div>
+    foreach(array_slice($list,0,12) as $p):
+        $pid=$p['id'];
+        $comments=rows('SELECT c.*,u.login,r.nazwa FROM comments c JOIN users u ON c.user_id=u.id JOIN rangi r ON u.ranga=r.id WHERE post_id=? ORDER BY c.id',$pid);
+        ?>
+        <article id="post<?=$pid?>">
+        <div class="row"><?=userLink(['id'=>$p['user_id']]+$p)?><small><?=h(substr($p['created'],0,16))?></small></div>
+        <div class="body"><?=h($p['body'])?></div>
+        <?php tags($p['tags']); ?>
+        <div class="actions">
+        <?php if($uid) echo button($p['liked']?'unlike':'like',$pid,icon('following').($p['liked']?' Lubisz':' Lubię').' ('.$p['total'].')',$p['liked']?'liked':'quiet');
+        else echo '<a href="?p=login">♡ '.$p['total'].'</a>'; ?>
+        <a class="btn quiet" href="#thread<?=$pid?>"><?=icon('chat')?> Komentarze (<?=count($comments)?>)</a>
+        <?php if($uid==$p['user_id'] || $role>=3) echo button('remove',$pid,'Usuń','danger'); ?>
+        </div>
+        <?php if($uid==$p['user_id']): ?><details><summary>Edytuj post</summary><?php composer($p); ?></details><?php endif ?>
+        <details id="thread<?=$pid?>" class="thread"><summary>Dyskusja</summary>
+        <?php foreach($comments as $c): ?>
+        <div class="reply"><div class="row"><?=userLink(['id'=>$c['user_id']]+$c)?>
+        <?php if($uid==$c['user_id'] || $role>=3) echo button('uncomment',$c['id'],'Usuń','danger'); ?></div>
+        <div class="body"><?=h($c['body'])?></div></div>
+        <?php endforeach; if($uid): ?>
+        <form class="row" method="post"><?=token('comment',$pid)?><input name="body" required maxlength="1000" placeholder="Napisz komentarz…" aria-label="Komentarz"><button>Dodaj</button></form>
+        <?php else: ?><a href="?p=login">Zaloguj się, by komentować</a><?php endif ?></details>
+        </article>
+    <?php endforeach; pager($list);
+}
 
-<script>
-    $(document).ready(function () {
-    
-    $("#aplikuj").click(function () {
-        $("#main").load("aplikuj.html");
-    });
-
-}); 
-</script>
+feed($author ?? 0);

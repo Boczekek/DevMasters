@@ -1,62 +1,115 @@
-<!DOCTYPE html>
-<html lang="pl-PL">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="./css/style.css">
-        <link rel="shortcut icon" href="images/icon.png">
-        <script type="text/javascript" src="./js/app.js" defer></script>
-        <script src="./js/jquery.slim.min.js"></script>
-        <script src="./js/jquery.min.js"></script>
-        <script src="./js/jquery.js"></script>
-        <script src="./js/popper.min.js"></script>
-        <title>DevMasters</title>
-    </head>
-    <body>
-        <div id="header" class="section">
-            <h1 id="name">&lt;&#47;Dev<b>Masters</b>&gt;</h1>
-            <?PHP
-            session_start();
-            if(isset($_SESSION['login'])){
-                echo "<span id='username'>".$_SESSION['login']."</span><br>";
-            ?>
-            
-            <button class="link" link="logout.php" class="login" type="button">Wyloguj się</button>
-            
-            <?PHP
-            } 
-            else{
-            ?>
-
-            <button onclick="location.href='login.html'" class="login" type="button">Zaloguj się</button>
-
-            <?PHP };
-            ?>
-        </div>
-        <div id="nav" class="section">
-                <button type="button" link="home.php" class="link">Home</button>
-                <!--<button type="button" link="chat.php" class="link">Chat</button>-->
-                <button type="button" link="prosby.php" class="link">Prośby</button>
-                <?PHP
-                    if(isset($_SESSION['login']) && $_SESSION['ranga']>1){
-                ?>
-
-                <button type="button" link="zlecenia.php" class="link">Zlecenia</button>
-
-                <?PHP };
-                    if(isset($_SESSION['login']) && $_SESSION['ranga']>2){
-                 ?>
-                <button type="button" link="aplikacje.php" class="link">Zgłoszenia</button>
-                <button type="button" link="users.php" class="link">Użytkownicy</button>
-                <?PHP };
-                ?>
-        </div>
-        <div id="main" class="section">
-            <p>Witamy</p>
-        </div>
-        <div id="footer">
-            <p>Krystian Zając</p><p>Projekt na zaliczenie BD</p><p>Wszelkie prawa zastrzeżone</p>
-
-        </div>
-    </body>
-</html>
+<?php
+ob_start();
+define('DEVMASTERS', true);
+ini_set('display_errors','0');
+header('Referrer-Policy: same-origin');
+header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+header('X-Content-Type-Options: nosniff');
+session_name('devmasters');
+session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax','use_strict_mode'=>true,
+    'cookie_secure'=>isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off']);
+$_SESSION['token'] ??= bin2hex(random_bytes(32));
+set_exception_handler(function(Throwable $e) {
+    ob_clean();
+    error_log('DevMasters: '.get_class($e).' '.$e->getCode().' '.$e->getFile().':'.$e->getLine());
+    http_response_code(500);
+    exit('Nie udało się wyświetlić strony. Sprawdź połączenie z MariaDB i import DevM.sql.');
+});
+require __DIR__.'/dbconfig.php';
+require __DIR__.'/actions.php';
+require __DIR__.'/views.php';
+$me=person((int)($_SESSION['uid']??0));
+$uid=(int)($me['id']??0);
+$role=(int)($me['ranga']??0);
+$page=(string)($_GET['p']??'feed');
+$id=(int)($_GET['id']??0);
+$q=trim((string)($_GET['q']??''));
+$notice=$_SESSION['notice']??'';
+unset($_SESSION['notice']);
+$error='';
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+    try { action(); }
+    catch (InputError|mysqli_sql_exception $e) {
+        $conn->rollback();
+        $error=$e instanceof InputError?$e->getMessage():($e->getCode()===1062?'Taki wpis już istnieje.':'Nie udało się zapisać danych.');
+        http_response_code(422);
+    }
+}
+$access=['feed'=>0,'login'=>0,'register'=>0,'profile'=>0,'people'=>0,'following'=>1,
+    'chat'=>1,'mine'=>1,'jobs'=>2,'applications'=>3,'users'=>3];
+if (!isset($access[$page]) || $role<$access[$page]) {
+    if (!$uid) redirectTo('index.php?p=login');
+    http_response_code(403);
+    exit('Brak dostępu. <a href="index.php">Wróć na tablicę</a>');
+}
+if ($uid && in_array($page,['login','register'])) redirectTo('index.php');
+$unread=$uid?scalar('SELECT COUNT(*) FROM messages WHERE recipient=? AND seen=0',$uid):0;
+if ($page==='chat' && isset($_GET['fragment'])) {
+    header("X-Unread: ".$unread);
+    include __DIR__ . '/chat.php';
+    exit;
+}
+$nav=['feed'=>'Tablica','following'=>'Obserwowani','people'=>'Społeczność','chat'=>'Wiadomości',
+    'mine'=>'Moje prośby','jobs'=>'Zlecenia','applications'=>'Zgłoszenia','users'=>'Użytkownicy'];
+?>
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?=h($nav[$page]??'Portal programistów')?> · DevMasters</title>
+<?php if (is_file(__DIR__.'/images/icon.png')): ?><link rel="icon" href="images/icon.png"><?php endif ?>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/jquery.min.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<header id="header"><div class="top">
+<a class="brand" href="index.php">&lt;/Dev<b>Masters</b>&gt;</a>
+<form class="search" method="get">
+<input type="hidden" name="p" value="<?=in_array($page,['people','users','jobs','mine','following'])?$page:'feed'?>">
+<input type="search" name="q" value="<?=h($q)?>" placeholder="<?=match($page){'people','users'=>'Szukaj osób','mine','jobs'=>'Szukaj ogłoszeń',default=>'Szukaj postów, osób lub tagów'}?>" aria-label="Szukaj">
+<button aria-label="Szukaj"><?=icon('search')?></button></form>
+<?php if($uid): ?>
+<a class="account" href="?p=profile&id=<?=$uid?>"><?=avatar($me)?> <b><?=h($me['login'])?></b></a>
+<?=button('logout',0,'Wyloguj','quiet')?>
+<?php else: ?><a href="?p=login">Zaloguj się</a><a class="btn primary" href="?p=register">Załóż konto</a><?php endif ?>
+</div></header>
+<div class="layout">
+<nav id="nav" aria-label="Główne">
+<?php foreach($nav as $key=>$name): if($role<$access[$key]) continue; ?>
+<a class="link" href="?p=<?=$key?>" <?=$key===$page?'aria-current="page"':''?>><?=icon($key)?><?=$name?>
+<?php if($key==='chat'): ?><span id="badge"><?=$unread?:''?></span><?php endif ?></a>
+<?php endforeach ?>
+</nav>
+<main id="main">
+<?php if($notice): ?><p role="status"><?=h($notice)?></p><?php endif ?>
+<?php if($error): ?><p role="alert"><?=h($error)?></p><?php endif ?>
+<?php
+// Tylko nazwy plików z tej listy mogą zostać wczytane.
+$widoki = [
+    'feed'=>'home', 'following'=>'home', 'login'=>'formularz', 'register'=>'formularz',
+    'people'=>'users', 'users'=>'users', 'chat'=>'chat', 'profile'=>'profil',
+    'mine'=>'prosby', 'jobs'=>'prosby', 'applications'=>'prosby'
+];
+include __DIR__ . '/' . $widoki[$page] . '.php';
+?>
+</main>
+<aside>
+<?php if(!$uid && !in_array($page,['login','register'])): ?>
+<section class="welcome"><h2>Dołącz do DevMasters</h2><p>Pokaż, nad czym pracujesz, zapytaj o kod lub znajdź kogoś do współpracy.</p><a class="btn primary" href="?p=register">Utwórz profil</a></section>
+<?php endif ?>
+<?php $members=rows('SELECT u.id,u.login,r.nazwa FROM users u JOIN rangi r ON r.id=u.ranga WHERE u.id<>? AND NOT EXISTS(SELECT 1 FROM follows WHERE follower=? AND followed=u.id) ORDER BY u.id DESC LIMIT 5',$uid,$uid);
+if($members): ?>
+<section><h2>Nowe osoby</h2>
+<?php foreach($members as $m) echo userLink($m); ?>
+<a class="accent" href="?p=people">Cała społeczność →</a></section>
+<?php endif ?>
+<section><h2>Na portalu</h2>
+<?php foreach(['users'=>'Osoby','posts'=>'Posty','comments'=>'Komentarze','zlecenia WHERE status=0'=>'Otwarte prośby'] as $table=>$label): ?>
+<div class="stat"><?=$label?><strong><?=scalar("SELECT COUNT(*) FROM $table")?></strong></div>
+<?php endforeach ?></section>
+<footer id="footer">© DevMasters</footer>
+</aside>
+</div>
+</body></html>

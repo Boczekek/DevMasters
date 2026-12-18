@@ -1,16 +1,13 @@
-<?PHP
-
-
-include 'dbconfig.php';
-$id = $_POST['id'];
-$conn = new mysqli($server, $user, $password, $dbname);
-if ($conn->connect_error) {
-    die("Błąd połączenia z BD: " . $conn->connect_error);
+<?php
+if (!defined('DEVMASTERS')) {
+    header('Location: index.php?p=users', true, 303);
+    exit;
 }
 
-$zapytanie = "DELETE FROM users WHERE `id` = $id";
-            
-$result = $conn->query($zapytanie);
-
-$conn->close();
-?>
+check($role>=3);
+$conn->begin_transaction();
+check(one('SELECT id FROM users WHERE id=? AND ranga<? FOR UPDATE',$id,$role));
+queryDB('DELETE FROM zlecenia WHERE user_id=?',$id);
+queryDB('DELETE FROM zgloszenia WHERE user_id=?',$id);
+queryDB('DELETE FROM users WHERE id=?',$id);
+$conn->commit();

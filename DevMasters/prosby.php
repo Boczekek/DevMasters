@@ -14,7 +14,7 @@ function jobs($page) {
         <section><details <?=($_POST['op']??'')==='job' && empty($_POST['id'])?'open':''?>><summary>Dodaj prośbę</summary><?php jobForm('job'); ?></details>
         <?php if($role===1): if($me['status_zgloszenia']==1): ?>
         <p>Twój wniosek o rangę dewelopera czeka na decyzję.</p>
-        <?php else: ?><details <?=($_POST['op']??'')==='apply'?'open':''?>><summary>Złóż wniosek o rangę dewelopera</summary><?php jobForm('apply'); ?></details>
+        <?php else: ?><details id="wniosek" <?=isset($_GET['apply']) || ($_POST['op']??'')==='apply'?'open':''?>><summary>Złóż wniosek o rangę dewelopera</summary><?php jobForm('apply'); ?></details>
         <?php endif; endif ?></section>
     <?php endif;
     if ($review) {

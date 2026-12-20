@@ -113,3 +113,45 @@ nav svg{width:16px;height:16px}
 .Moderator{color:rgb(105,207,124)}
 .Developer{color:rgb(211,96,201)}
 .Użytkownik{color:rgb(106,169,218)}
+
+/* Ruchomy gradient DevMasters */
+@keyframes gradient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+.brand:hover, .brand:focus-visible {
+    color: transparent;
+    background-image: linear-gradient(100deg,#df83d4,#7dbaff,#83e89e,#df83d4,#7dbaff);
+    background-clip: text;
+    background-size: 220% 100%;
+    animation: gradient 3s ease-in-out infinite;
+}
+.brand:hover b, .brand:focus-visible b { background: none; color: inherit; }
+header:after, nav a[aria-current]:before {
+    background: linear-gradient(100deg,#a64b9e,#5284ab,#64c476,#a64b9e,#5284ab);
+    background-size: 210% 100%;
+    animation: gradient 10s ease infinite;
+}
+nav a[aria-current] { position: relative; }
+nav a[aria-current]:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 55%;
+    width: 3px;
+    border-radius: 6px;
+}
+.welcome, .profile {
+    background: linear-gradient(120deg,#301932,#16233b,#13302c,#25192c);
+    background-size: 240% 240%;
+    animation: gradient 16s ease infinite;
+}
+.primary:hover,.primary:focus-visible {
+    color: #08090b;
+    background: linear-gradient(110deg,#f3b4ea,#9dcbff,#a6edb1,#f3b4ea);
+    background-size: 210% 100%;
+    animation: gradient 3s ease infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *:before, *:after { animation: none !important; transition: none !important; }
+}

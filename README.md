@@ -31,3 +31,16 @@ Przy migracji starszych kont pierwsze poprawne logowanie aktualizuje format skr�
 `index.php` inicjuje sesję i wybiera widok z zamkniętej listy. Plik `actions.php` sprawdza token i obsługuje formularze wraz ze skryptami poszczególnych operacji. `views.php` zawiera wspólne elementy widoków. Pliki `home.php`, `profil.php`, `prosby.php`, `chat.php` i `users.php` odpowiadają za poszczególne części portalu.
 
 Do próby użyj trzech oddzielnych sesji przeglądarki. Opublikuj prośbę z pierwszego konta, z drugiego złóż wniosek, a z trzeciego jako administrator zatwierdź go. Odśwież drugi widok, otwórz zlecenie i napisz do autora. Sprawdź, czy administrator nie widzi tej rozmowy, a po zamknięciu prośby przez autora ogłoszenie znika z otwartych zleceń.
+
+## Opcjonalne konta demonstracyjne
+
+Wyłącznie w lokalnej instalacji testowej po imporcie `DevM.sql` zaimportuj w phpMyAdmin plik `Konta-testowe.sql` z katalogu głównego projektu. Nie umieszczaj plików SQL w katalogu serwera WWW. Podstawowa instalacja pozostaje bez kont demonstracyjnych.
+
+| Login | Hasło początkowe | Ranga |
+| --- | --- | --- |
+| user | user | Użytkownik |
+| dev | dev | Developer |
+| mod | mod | Moderator |
+| admin | admin | Administrator |
+
+Import nie zmienia haseł ani uprawnień istniejących loginów. Konta mają publicznie znane hasła. Nie importuj ich w publicznej instancji. Użytkownik bez wniosku może wybrać na tablicy „Zostań developerem” i przejść do formularza. Wyślij zgłoszenie jako user, rozpatrz je jako mod w oddzielnej sesji i odśwież tablicę użytkownika.

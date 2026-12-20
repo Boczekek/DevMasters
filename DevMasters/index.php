@@ -60,9 +60,22 @@ $nav=['feed'=>'Tablica','following'=>'Obserwowani','people'=>'Społeczność','c
 <title><?=h($nav[$page]??'Portal programistów')?> · DevMasters</title>
 <?php if (is_file(__DIR__.'/images/icon.png')): ?><link rel="icon" href="images/icon.png"><?php endif ?>
 <link rel="stylesheet" href="css/style.css">
+<?php if (in_array($page, ['login','register'], true)): ?>
+<link rel="stylesheet" href="css/login.css">
+<?php endif ?>
 <script defer src="js/jquery.min.js"></script>
 <script defer src="js/app.js"></script>
 </head>
+<?php $auth = in_array($page, ['login','register'], true); ?>
+<?php if ($auth): ?>
+<body class="auth">
+<header id="header"><a class="brand" href="index.php">&lt;/Dev<b>Masters</b>&gt;</a></header>
+<main id="main">
+<?php if ($error): ?><p role="alert"><?=h($error)?></p><?php endif ?>
+<?php include __DIR__.'/formularz.php'; ?>
+</main>
+<footer id="footer"><a href="index.php">← Wróć na tablicę</a></footer>
+<?php else: ?>
 <body>
 <header id="header"><div class="top">
 <a class="brand" href="index.php">&lt;/Dev<b>Masters</b>&gt;</a>
@@ -99,6 +112,13 @@ include __DIR__ . '/' . $widoki[$page] . '.php';
 <?php if(!$uid && !in_array($page,['login','register'])): ?>
 <section class="welcome"><h2>Dołącz do DevMasters</h2><p>Pokaż, nad czym pracujesz, zapytaj o kod lub znajdź kogoś do współpracy.</p><a class="btn primary" href="?p=register">Utwórz profil</a></section>
 <?php endif ?>
+<?php if ($page === 'feed' && $role === 1 && !$me['status_zgloszenia']): ?>
+<section class="welcome">
+    <h2>Zostań developerem</h2>
+    <p>Pomagaj innym w pisaniu kodu. Zyskaj dostęp do zleceń i rozmawiaj z autorami projektów.</p>
+    <a class="btn primary" href="?p=mine&amp;apply=1#wniosek">Złóż wniosek</a>
+</section>
+<?php endif ?>
 <?php $members=rows('SELECT u.id,u.login,r.nazwa FROM users u JOIN rangi r ON r.id=u.ranga WHERE u.id<>? AND NOT EXISTS(SELECT 1 FROM follows WHERE follower=? AND followed=u.id) ORDER BY u.id DESC LIMIT 5',$uid,$uid);
 if($members): ?>
 <section><h2>Nowe osoby</h2>
@@ -112,4 +132,5 @@ if($members): ?>
 <footer id="footer">© DevMasters</footer>
 </aside>
 </div>
+<?php endif ?>
 </body></html>

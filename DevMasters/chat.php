@@ -14,8 +14,9 @@ function conversation($other) {
         array_pop($history);
         echo '<a href="?p=chat&id='.$other.'&before='.end($history)['id'].'">↑ Starsze wiadomości</a>';
     }
+    $attachments=fileList($history,true);
     foreach(array_reverse($history) as $m): ?>
-    <div data-mid="<?=$m['id']?>" class="bubble <?=$m['sender']==$uid?'own':''?>"><?=h($m['body'])?><small><?=h(substr($m['created'],0,16))?></small></div>
+    <div data-mid="<?=$m['id']?>" class="bubble <?=$m['sender']==$uid?'own':''?>"><?php showContent($m,$attachments[$m['id']]??[]); ?><small><?=h(substr($m['created'],0,16))?></small></div>
     <?php endforeach;
 }
 function chat() {
@@ -30,16 +31,16 @@ function chat() {
     <div id="conversation" aria-live="polite"><?php conversation($id); ?></div>
     <?php if(isset($_GET['before'])): ?><a class="accent" href="?p=chat&id=<?=$id?>">Najnowsze wiadomości ↓</a>
     <?php else: ?>
-    <form class="row" method="post" id="send"><?=token('send',$id)?><textarea name="body" rows="2" required maxlength="2000" aria-label="Wiadomość" placeholder="Napisz wiadomość…"><?=h($_POST['body']??($title?'W sprawie „'.$title.'” — ':''))?></textarea><button class="primary">Wyślij</button></form>
+    <form method="post" enctype="multipart/form-data" id="send"><?=token('send',$id)?><textarea name="body" rows="2" maxlength="2000" aria-label="Wiadomość" placeholder="Napisz wiadomość…"><?=h($_POST['body']??($title?'W sprawie „'.$title.'” — ':''))?></textarea><?php contentFields([],true); ?><button class="primary">Wyślij</button></form>
     <?php endif ?></section>
     <?php endif;
-    $threads=rows('SELECT u.id,u.login,r.nazwa,t.pending,m.body FROM
+    $threads=rows('SELECT u.id,u.login,r.nazwa,t.pending,m.body,m.snippet IS NOT NULL has_code FROM
         (SELECT IF(sender=?,recipient,sender) peer,MAX(id) latest,SUM(recipient=? AND seen=0) pending
         FROM messages WHERE sender=? OR recipient=? GROUP BY peer) t
         JOIN messages m ON m.id=t.latest JOIN users u ON u.id=t.peer JOIN rangi r ON r.id=u.ranga ORDER BY t.latest DESC',$uid,$uid,$uid,$uid);
     if(!$threads && !$id) echo '<section>Wybierz osobę z zakładki „Społeczność” i kliknij „Napisz”.</section>';
     foreach($threads as $t): if($t['id']==$id) continue; ?>
-    <a class="preview" href="?p=chat&id=<?=$t['id']?>"><?=avatar($t)?><span><?=h($t['login'])?><small><?=h($t['body'])?></small></span><b><?=$t['pending']?:''?></b></a>
+    <a class="preview" href="?p=chat&id=<?=$t['id']?>"><?=avatar($t)?><span><?=h($t['login'])?><small><?=h($t['body']!==''?$t['body']:($t['has_code']?'Fragment kodu':'Załącznik'))?></small></span><b><?=$t['pending']?:''?></b></a>
     <?php endforeach;
 
 }

@@ -54,3 +54,22 @@ CREATE TABLE IF NOT EXISTS messages (
  FOREIGN KEY(sender) REFERENCES users(id) ON DELETE CASCADE,
  FOREIGN KEY(recipient) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Blokada unieważnia także sesje, które nie wykonały żądania w czasie blokady.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked BOOLEAN NOT NULL DEFAULT FALSE,
+ ADD COLUMN IF NOT EXISTS session_version INT UNSIGNED NOT NULL DEFAULT 0;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS snippet TEXT NULL,
+ ADD COLUMN IF NOT EXISTS language VARCHAR(24) NOT NULL DEFAULT '';
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS snippet TEXT NULL,
+ ADD COLUMN IF NOT EXISTS language VARCHAR(24) NOT NULL DEFAULT '';
+
+-- Plik należy albo do posta, albo do prywatnej wiadomości.
+CREATE TABLE IF NOT EXISTS attachments (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ post_id INT NULL, message_id INT NULL,
+ filename VARCHAR(180) NOT NULL, mime VARCHAR(64) NOT NULL,
+ content MEDIUMBLOB NOT NULL,
+ CHECK ((post_id IS NULL) <> (message_id IS NULL)),
+ FOREIGN KEY(post_id) REFERENCES posts(id) ON DELETE CASCADE,
+ FOREIGN KEY(message_id) REFERENCES messages(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

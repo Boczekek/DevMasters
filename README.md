@@ -44,3 +44,18 @@ Wyłącznie w lokalnej instalacji testowej po imporcie `DevM.sql` zaimportuj w p
 | admin | admin | Administrator |
 
 Import nie zmienia haseł ani uprawnień istniejących loginów. Konta mają publicznie znane hasła. Nie importuj ich w publicznej instancji. Użytkownik bez wniosku może wybrać na tablicy „Zostań developerem” i przejść do formularza. Wyślij zgłoszenie jako user, rozpatrz je jako mod w oddzielnej sesji i odśwież tablicę użytkownika.
+
+## Pliki i kod
+
+Przed aktualizacją wykonaj kopię bazy i zaimportuj `DevM.sql` przed otwarciem nowej wersji. Migracja tworzy tabelę `attachments`, rozszerza `posts`, `messages` i `users`. Wymagane jest ponowne logowanie. Kopia bazy zawiera też prywatne pliki, więc chroń ją tak samo jak treść rozmów.
+
+- W poście lub wiadomości wybierz **Dodaj pliki**. Można zaznaczyć do trzech plików po 2 MiB. Obrazy JPG, PNG, GIF i WebP do 25 megapikseli mają podgląd. Można też pobrać PDF, ZIP oraz pliki tekstowe UTF-8, np. TXT, CSV, MD, JSON, SQL, JS, PHP i PY. Pełna lista rozszerzeń jest w `attachments.php`. Pliki nie są skanowane antywirusem. Otwieraj pobrane materiały tylko z zaufanego źródła.
+- W PHP włącz przesyłanie plików. Aby wykorzystać pełne limity, ustaw co najmniej `upload_max_filesize=2M`, `post_max_size=8M` i `max_file_uploads=3`, a w MariaDB `max_allowed_packet` co najmniej 4M. Po zmianie konfiguracji uruchom ponownie odpowiednią usługę.
+- Wybierz **Kod**, wskaż język i wklej do 12 000 znaków. Enter w edytorze kodu dodaje wiersz. Przycisk **Kopiuj** korzysta ze schowka lub zaznacza kod do ręcznego skopiowania. Możesz wysłać sam kod lub sam plik. W edycji posta można usunąć załącznik, zmienić kod albo dodać pliki w ramach wspólnego limitu.
+- Pliki posta są publiczne. Pliki wiadomości pobierają wyłącznie uczestnicy rozmowy. Załączniki są przechowywane w bazie i usuwane razem z wpisem. Do pobierania służy wyłącznie kontroler PHP.
+
+## Blokada i usuwanie
+
+W zakładce **Użytkownicy** wybierz **Zablokuj** lub **Odblokuj** przy koncie o niższej randze. Moderator zarządza użytkownikami i developerami, administrator również moderatorami. Blokada zachowuje profil i aktywność. Trwające sesje tracą dostęp przy następnym żądaniu, także po późniejszym odblokowaniu. Wymagane jest nowe logowanie.
+
+**Usuń konto** trwale usuwa konto, jego posty wraz z dyskusjami, komentarze, polubienia, obserwacje, zgłoszenia i prośby oraz całą korespondencję z tym kontem po obu stronach, włącznie z plikami. Na potrzeby prób usuwania używaj wyłącznie danych demonstracyjnych.

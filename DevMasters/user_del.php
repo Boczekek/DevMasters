@@ -4,7 +4,7 @@ if (!defined('DEVMASTERS')) {
     exit;
 }
 
-check($role>=3);
+check($role>=3 && $id!==$uid);
 $conn->begin_transaction();
 check(one('SELECT id FROM users WHERE id=? AND ranga<? FOR UPDATE',$id,$role));
 queryDB('DELETE FROM zlecenia WHERE user_id=?',$id);

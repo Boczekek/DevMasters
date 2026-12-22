@@ -18,7 +18,14 @@ set_exception_handler(function(Throwable $e) {
 require __DIR__.'/dbconfig.php';
 require __DIR__.'/actions.php';
 require __DIR__.'/views.php';
+require __DIR__.'/attachments.php';
 $me=person((int)($_SESSION['uid']??0));
+if (isset($_SESSION['uid']) && (!$me || $me['blocked'] || (int)$me['session_version']!==($_SESSION['version']??-1))) {
+    session_regenerate_id(true);
+    $_SESSION=['token'=>bin2hex(random_bytes(32))];
+    $me=null;
+    if (($_GET['p']??'')!=='file') redirectTo('index.php?p=login','Sesja wygasła. Zaloguj się ponownie.');
+}
 $uid=(int)($me['id']??0);
 $role=(int)($me['ranga']??0);
 $page=(string)($_GET['p']??'feed');
@@ -28,13 +35,17 @@ $notice=$_SESSION['notice']??'';
 unset($_SESSION['notice']);
 $error='';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
-    try { action(); }
+    try {
+        check($_POST || $_FILES,'Przekroczono limit rozmiaru żądania. Wybierz mniejsze pliki.');
+        action();
+    }
     catch (InputError|mysqli_sql_exception $e) {
         $conn->rollback();
         $error=$e instanceof InputError?$e->getMessage():($e->getCode()===1062?'Taki wpis już istnieje.':'Nie udało się zapisać danych.');
         http_response_code(422);
     }
 }
+if ($page==='file') serveFile($id,$uid);
 $access=['feed'=>0,'login'=>0,'register'=>0,'profile'=>0,'people'=>0,'following'=>1,
     'chat'=>1,'mine'=>1,'jobs'=>2,'applications'=>3,'users'=>3];
 if (!isset($access[$page]) || $role<$access[$page]) {
@@ -59,18 +70,19 @@ $nav=['feed'=>'Tablica','following'=>'Obserwowani','people'=>'Społeczność','c
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?=h($nav[$page]??'Portal programistów')?> · DevMasters</title>
 <?php if (is_file(__DIR__.'/images/icon.png')): ?><link rel="icon" href="images/icon.png"><?php endif ?>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=<?=filemtime(__DIR__.'/css/style.css')?>">
 <?php if (in_array($page, ['login','register'], true)): ?>
-<link rel="stylesheet" href="css/login.css">
+<link rel="stylesheet" href="css/login.css?v=<?=filemtime(__DIR__.'/css/login.css')?>">
 <?php endif ?>
 <script defer src="js/jquery.min.js"></script>
-<script defer src="js/app.js"></script>
+<script defer src="js/app.js?v=<?=filemtime(__DIR__.'/js/app.js')?>"></script>
 </head>
 <?php $auth = in_array($page, ['login','register'], true); ?>
 <?php if ($auth): ?>
 <body class="auth">
 <header id="header"><a class="brand" href="index.php">&lt;/Dev<b>Masters</b>&gt;</a></header>
 <main id="main">
+<?php if($notice): ?><p role="status"><?=h($notice)?></p><?php endif ?>
 <?php if ($error): ?><p role="alert"><?=h($error)?></p><?php endif ?>
 <?php include __DIR__.'/formularz.php'; ?>
 </main>

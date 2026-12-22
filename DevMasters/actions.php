@@ -34,7 +34,7 @@ function action(): void {
             include __DIR__ . '/login.php';
         }
         session_regenerate_id(true);
-        $_SESSION=['uid'=>$userId];
+        $_SESSION=['uid'=>$userId,'version'=>(int)($account['session_version']??0)];
         redirectTo('index.php');
     }
     check($uid,'Zaloguj się, aby kontynuować.');
@@ -61,15 +61,9 @@ function action(): void {
             break;
         case 'post':
         case 'edit':
-            $body=field('body',4000);
-            $tags=field('tags',120,false);
-            if ($op==='post') {
-                queryDB('INSERT INTO posts(user_id,body,tags) VALUES (?,?,?)',$uid,$body,$tags);
-                redirectTo('index.php','Opublikowano post.');
-            }
-            check(one('SELECT id FROM posts WHERE user_id=? AND id=?',$uid,$id));
-            queryDB('UPDATE posts SET body=?,tags=? WHERE user_id=? AND id=?',$body,$tags,$uid,$id);
-            break;
+            saveContent($op,$id,$uid);
+            if ($op==='post') redirectTo('index.php','Opublikowano post.');
+            redirectTo($back.'#post'.$id,'Zapisano post.');
         case 'remove':
         case 'uncomment':
             $table=$op==='remove'?'posts':'comments';
@@ -84,8 +78,7 @@ function action(): void {
             queryDB('INSERT INTO comments(user_id,post_id,body) VALUES (?,?,?)',$uid,$id,field('body',1000));
             redirectTo($back.'#thread'.$id);
         case 'send':
-            check($id!==$uid && one('SELECT id FROM users WHERE id=?',$id));
-            queryDB('INSERT INTO messages(sender,recipient,body) VALUES (?,?,?)',$uid,$id,field('body',2000));
+            saveContent($op,$id,$uid);
             redirectTo('index.php?p=chat&id='.$id);
         case 'read':
             queryDB('UPDATE messages SET seen=1 WHERE recipient=? AND sender=? AND id<=?',$uid,$id,(int)($_POST['last']??0));
@@ -127,6 +120,13 @@ function action(): void {
             }
             $conn->commit();
             break;
+        case 'block':
+        case 'unblock':
+            check($role>=3 && $uid!==$id);
+            $blocked=(int)($op==='block');
+            check(queryDB('UPDATE users SET blocked=?,session_version=session_version+1
+                WHERE id=? AND ranga<? AND blocked<>?',$blocked,$id,$role,$blocked)->affected_rows);
+            redirectTo($back,$blocked?'Zablokowano konto. Treści pozostają na portalu.':'Odblokowano konto. Można zalogować się ponownie.');
         case 'deleteuser':
             include __DIR__ . '/user_del.php';
             break;

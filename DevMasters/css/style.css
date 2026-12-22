@@ -114,44 +114,56 @@ nav svg{width:16px;height:16px}
 .Developer{color:rgb(211,96,201)}
 .Użytkownik{color:rgb(106,169,218)}
 
-/* Ruchomy gradient DevMasters */
-@keyframes gradient {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-}
-.brand:hover, .brand:focus-visible {
-    color: transparent;
-    background-image: linear-gradient(100deg,#df83d4,#7dbaff,#83e89e,#df83d4,#7dbaff);
-    background-clip: text;
-    background-size: 220% 100%;
-    animation: gradient 3s ease-in-out infinite;
-}
-.brand:hover b, .brand:focus-visible b { background: none; color: inherit; }
-header:after, nav a[aria-current]:before {
-    background: linear-gradient(100deg,#a64b9e,#5284ab,#64c476,#a64b9e,#5284ab);
-    background-size: 210% 100%;
-    animation: gradient 10s ease infinite;
-}
-nav a[aria-current] { position: relative; }
-nav a[aria-current]:before {
-    content: "";
-    position: absolute;
-    left: 0;
-    height: 55%;
-    width: 3px;
-    border-radius: 6px;
-}
-.welcome, .profile {
-    background: linear-gradient(120deg,#301932,#16233b,#13302c,#25192c);
-    background-size: 240% 240%;
-    animation: gradient 16s ease infinite;
-}
-.primary:hover,.primary:focus-visible {
-    color: #08090b;
-    background: linear-gradient(110deg,#f3b4ea,#9dcbff,#a6edb1,#f3b4ea);
-    background-size: 210% 100%;
-    animation: gradient 3s ease infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-    *, *:before, *:after { animation: none !important; transition: none !important; }
+.brand:hover{color:white}
+.account-tools,.tools,.pick,.snippet summary,.download,.selection{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.account-tools{margin-left:auto}
+.blocked{color:#ffb1ad}
+.extras{margin:8px 0 14px}
+.tools{align-items:flex-start;gap:6px;margin-bottom:5px}
+.pick,.snippet summary{color:#a7d2fa;padding:7px 10px;cursor:pointer;font-size:14px;font-weight:600;border-radius:10px;margin:0}
+.pick{position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;height:100%}
+.pick:focus-within,.pick:hover,.snippet summary:hover,.snippet[open] summary{background:#1b2735}
+.pick:focus-within{outline:2px solid #93cafa}
+.tools svg,.download svg{width:17px;height:17px;flex:none}
+.snippet summary{width:fit-content}
+.snippet summary::-webkit-details-marker{display:none}
+.tools:has(.snippet[open]){display:grid;grid-template-columns:max-content minmax(0,1fr)}
+.snippet[open]{display:contents}
+.snippet[open] .editor{grid-column:1/-1}
+.editor label{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:14px}
+.editor select{border:1px solid #363941;border-radius:8px;padding:6px;background:#141519;color:white}
+.editor textarea,.codebox pre{font:14px/1.55 Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;max-height:420px;color:#dcf4e3}
+.composer .editor textarea,#send .editor textarea{background:#090a0d;border:1px solid #363941;padding:12px}
+.extras small{font-size:12px}
+.selection:not(:empty){margin-top:8px}
+.selection span,.download{font-size:13px;border-radius:10px;padding:8px 10px;background:#1a222f;color:#c3e1ff;max-width:100%}
+.selection button{font-size:12px;min-height:30px}
+.extras .remove-file{font-size:14px;cursor:pointer}
+.remove-file input{width:auto;margin:0}
+.codebox{background:#080b10;border:1px solid #333c48;border-radius:12px;overflow:hidden;margin:12px 0}
+.codebox .row{padding:0 12px;border-bottom:1px solid #282e39}
+.codebox pre{padding:14px;margin:0}
+.codebox code{font:inherit}
+.photo{display:block;margin-top:12px}
+.photo img{display:block;max-width:100%;max-height:470px;border-radius:12px}
+.download{margin:8px 0 12px;width:fit-content;flex-wrap:nowrap}
+.download span{min-width:0}
+.download small{white-space:nowrap}
+.download:hover{background:#25344a}
+.bubble{white-space:normal;min-width:0}
+.bubble .body{margin:0}
+.bubble:has(.codebox),.bubble:has(.photo){width:85%}
+.bubble img{max-height:260px}
+#send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+#send>textarea{grid-column:1/-1}
+#send .extras{min-width:0;margin:0}
+#send:has(.snippet[open]) .extras{grid-column:1/-1}
+#send button.primary{justify-self:end}
+@media(max-width:520px){
+    #send{display:block}
+    #send .primary{margin:10px 0 0 auto}
+    .bubble:has(.codebox),.bubble:has(.photo){width:96%;max-width:96%}
+    .extras small{font-size:11px}
+    .account-tools{margin:0}
 }

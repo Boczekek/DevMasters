@@ -4,6 +4,8 @@ function h($value): string {
 }
 function icon($name): string {
     $paths=[
+        'clip'=>'M20 11 11 20a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9',
+        'code'=>'M7 6 1 12l6 6M17 6l6 6-6 6M14 3l-4 18',
         'feed'=>'M3 10 12 3 21 10V21H15V14H9V21H3Z',
         'search'=>'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
         'chat'=>'M21 11a9 8 0 0 1-12 8L3 21l1-6a9 8 0 1 1 17-4Z',
@@ -17,7 +19,7 @@ function icon($name): string {
     return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'.$paths[$name].'"/></svg>';
 }
 function person($id) {
-    return one('SELECT u.id,u.login,u.ranga,u.bio,u.status_zgloszenia,r.nazwa FROM users u JOIN rangi r ON r.id=u.ranga WHERE u.id=?',$id);
+    return one('SELECT u.id,u.login,u.ranga,u.bio,u.status_zgloszenia,u.blocked,u.session_version,r.nazwa FROM users u JOIN rangi r ON r.id=u.ranga WHERE u.id=?',$id);
 }
 function avatar($u) {
     preg_match('/^./u',$u['login'],$match);

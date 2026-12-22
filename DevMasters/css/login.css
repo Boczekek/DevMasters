@@ -1,63 +1,22 @@
 body.auth {
-    background: linear-gradient(45deg,#a64b9e 0%,#5284ab 50%,#64c476 100%);
-    background-size: 240% 240%;
-    background-attachment: fixed;
-    animation: gradient 15s ease infinite;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
+    min-height:100vh;
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    background:linear-gradient(45deg,#a64b9e,#5284ab,#64c476) fixed;
+    font-family:"Century Gothic",Helvetica,Arial,sans-serif;
 }
-#header, #footer {
-    background: black;
-    color: white;
-    padding: 18px;
-    text-align: center;
-    position: static;
-}
-#header:after { display: none; }
-#header .brand { font-size: 32px; }
-#main {
-    padding: 28px 16px 38px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-}
-#main h1 {
-    font-size: clamp(36px,6vw,65px);
-    letter-spacing: -.04em;
-    line-height: 1.15;
-    margin-bottom: 24px;
-}
-#oknologowania {
-    background: black;
-    border: 0;
-    width: min(100%,430px);
-    margin: 0;
-    padding: clamp(24px,4vw,44px);
-    border-radius: 15px;
-    box-shadow: 0 20px 60px #10203544;
-}
-#oknologowania label { margin: 0 0 18px; }
-#oknologowania input { background: transparent; border-color: #444; }
-#oknologowania .row { flex-direction: column; gap: 12px; margin-top: 26px; }
-#oknologowania button, #oknologowania a {
-    display: block;
-    font: inherit;
-    text-align: center;
-    width: 100%;
-    padding: 11px;
-    color: white;
-    border-radius: 10px;
-    background: linear-gradient(45deg,#92378a,#39668b,#27723e);
-    background-size: 220% 220%;
-    animation: gradient 9s ease infinite;
-}
-#oknologowania a { animation-delay: -3s; }
-#oknologowania button:hover, #oknologowania a:hover {
-    background: white;
-    color: black;
-    box-shadow: 0 0 18px #ffffff77;
-}
+#header,#footer {background:black;text-align:center;padding:17px;position:static;color:white}
+#header:after {display:none}
+#header .brand {font-size:30px;margin:0}
+#main {flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px}
+#main h1 {font-size:clamp(34px,6vw,65px);letter-spacing:-.04em;line-height:1.15;margin-bottom:26px;text-align:center}
+#oknologowania {width:min(100%,390px);padding:clamp(24px,6vw,50px);background:black;border:none;border-radius:15px}
+#oknologowania label {font-size:14px;margin:0 0 16px}
+#oknologowania input {font-size:17px;background:black;border:1px solid #555}
+#oknologowania input:focus {background:white;color:black;box-shadow:0 0 16px #ffffff77}
+#oknologowania .row {flex-direction:column;gap:12px;margin-top:28px}
+#zaloguj,#zarejestruj {display:block;width:100%;text-align:center;border-radius:10px;font-size:16px;padding:12px}
+#zaloguj {background:linear-gradient(45deg,#893982,#37658b,#27723e);color:white}
+#zarejestruj {color:#bdbdbd;border:1px solid #555}
+#zaloguj:hover,#zarejestruj:hover {color:black;background:white;box-shadow:0 0 16px #ffffff77}

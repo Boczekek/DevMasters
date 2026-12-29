@@ -78,19 +78,21 @@ $nav=['feed'=>'Tablica','following'=>'Obserwowani','people'=>'Społeczność','c
 <script defer src="js/app.js?v=<?=filemtime(__DIR__.'/js/app.js')?>"></script>
 </head>
 <?php $auth = in_array($page, ['login','register'], true); ?>
-<?php if ($auth): ?>
-<body class="auth">
-<header id="header"><a class="brand" href="index.php">&lt;/Dev<b>Masters</b>&gt;</a></header>
-<main id="main">
-<?php if($notice): ?><p role="status"><?=h($notice)?></p><?php endif ?>
-<?php if ($error): ?><p role="alert"><?=h($error)?></p><?php endif ?>
-<?php include __DIR__.'/formularz.php'; ?>
-</main>
-<footer id="footer"><a href="index.php">← Wróć na tablicę</a></footer>
-<?php else: ?>
-<body>
+<body<?=$auth?' class="auth"':''?>>
+<svg class="palette" aria-hidden="true" width="0" height="0">
+    <defs><linearGradient id="tint" x2="100%" y2="45%">
+        <stop stop-color="#e6afe1"/><stop offset="52%" stop-color="#b6bcf7"/><stop offset="100%" stop-color="#97dfbe"/>
+    </linearGradient></defs>
+</svg>
 <header id="header"><div class="top">
 <a class="brand" href="index.php">&lt;/Dev<b>Masters</b>&gt;</a>
+<?php if ($auth): ?>
+<a class="return" href="index.php"><?=icon('back')?> Wróć na tablicę</a>
+</div></header>
+<main id="main">
+<?php include __DIR__.'/formularz.php'; ?>
+</main>
+<?php else: ?>
 <form class="search" method="get">
 <input type="hidden" name="p" value="<?=in_array($page,['people','users','jobs','mine','following'])?$page:'feed'?>">
 <input type="search" name="q" value="<?=h($q)?>" placeholder="<?=match($page){'people','users'=>'Szukaj osób','mine','jobs'=>'Szukaj ogłoszeń',default=>'Szukaj postów, osób lub tagów'}?>" aria-label="Szukaj">
@@ -135,7 +137,7 @@ include __DIR__ . '/' . $widoki[$page] . '.php';
 if($members): ?>
 <section><h2>Nowe osoby</h2>
 <?php foreach($members as $m) echo userLink($m); ?>
-<a class="accent" href="?p=people">Cała społeczność →</a></section>
+<a class="accent" href="?p=people">Cała społeczność <?=icon('next')?></a></section>
 <?php endif ?>
 <section><h2>Na portalu</h2>
 <?php foreach(['users'=>'Osoby','posts'=>'Posty','comments'=>'Komentarze','zlecenia WHERE status=0'=>'Otwarte prośby'] as $table=>$label): ?>

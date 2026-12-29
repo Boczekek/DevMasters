@@ -12,7 +12,7 @@ function conversation($other) {
     if(!$history) echo '<p>Brak wiadomości. Rozpocznij rozmowę.</p>';
     if(count($history)>50) {
         array_pop($history);
-        echo '<a href="?p=chat&id='.$other.'&before='.end($history)['id'].'">↑ Starsze wiadomości</a>';
+        echo '<a href="?p=chat&id='.$other.'&before='.end($history)['id'].'">'.icon('up').' Starsze wiadomości</a>';
     }
     $attachments=fileList($history,true);
     foreach(array_reverse($history) as $m): ?>
@@ -29,7 +29,7 @@ function chat() {
     ?>
     <section><?=userLink($u)?>
     <div id="conversation" aria-live="polite"><?php conversation($id); ?></div>
-    <?php if(isset($_GET['before'])): ?><a class="accent" href="?p=chat&id=<?=$id?>">Najnowsze wiadomości ↓</a>
+    <?php if(isset($_GET['before'])): ?><a class="accent" href="?p=chat&id=<?=$id?>">Najnowsze wiadomości <?=icon('down')?></a>
     <?php else: ?>
     <form method="post" enctype="multipart/form-data" id="send"><?=token('send',$id)?><textarea name="body" rows="2" maxlength="2000" aria-label="Wiadomość" placeholder="Napisz wiadomość…"><?=h($_POST['body']??($title?'W sprawie „'.$title.'” — ':''))?></textarea><?php contentFields([],true); ?><button class="primary">Wyślij</button></form>
     <?php endif ?></section>

@@ -59,3 +59,9 @@ Przed aktualizacją wykonaj kopię bazy i zaimportuj `DevM.sql` przed otwarciem 
 W zakładce **Użytkownicy** wybierz **Zablokuj** lub **Odblokuj** przy koncie o niższej randze. Moderator zarządza użytkownikami i developerami, administrator również moderatorami. Blokada zachowuje profil i aktywność. Trwające sesje tracą dostęp przy następnym żądaniu, także po późniejszym odblokowaniu. Wymagane jest nowe logowanie.
 
 **Usuń konto** trwale usuwa konto, jego posty wraz z dyskusjami, komentarze, polubienia, obserwacje, zgłoszenia i prośby oraz całą korespondencję z tym kontem po obu stronach, włącznie z plikami. Na potrzeby prób usuwania używaj wyłącznie danych demonstracyjnych.
+
+## Ikony i motyw
+
+Interfejs wykorzystuje [Lucide](https://lucide.dev/) z pakietu `lucide-static` 0.468.0 (ISC, części pochodzące z Feather na licencji MIT). Wybrane symbole SVG zapisano w `DevMasters/images/lucide/icons.svg`. Plik `LICENSE.txt` w tym samym katalogu zawiera informacje o autorach i licencjach. Funkcja `icon()` w `views.php` przypisuje nazwom widoków właściwe symbole. Ikony działają lokalnie, bez CDN i instalowania pakietów.
+
+Przy aktualizacji skopiuj również katalog `images` z podkatalogiem `lucide`. Kolory akcentów są zdefiniowane w `css/style.css`, a wygląd formularzy logowania i rejestracji w `css/login.css`.

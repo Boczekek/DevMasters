@@ -121,9 +121,9 @@ function contentFields($item=[],$old=false,$files=[]) {
         <label class="remove-file"><input type="checkbox" name="remove_files[]" value="<?=$f['id']?>"> Usuń <?=h($f['filename'])?></label>
         <?php endforeach ?>
         <div class="tools">
-            <label class="pick"><?=icon('clip')?>Dodaj pliki<input type="file" name="files[]" multiple accept=".<?=implode(',.',$extensions)?>"></label>
+            <label class="pick"><?=icon('clip')?><span>Dodaj pliki</span><input type="file" name="files[]" multiple accept=".<?=implode(',.',$extensions)?>"></label>
             <details class="snippet" <?=$code!==''?'open':''?>>
-                <summary><?=icon('code')?>Kod</summary>
+                <summary><?=icon('code')?><span>Kod</span></summary>
                 <div class="editor">
                     <label>Język <select name="language">
                     <?php foreach(LANGUAGES as $lang): ?><option <?=($source['language']??'')===$lang?'selected':''?>><?=h($lang)?></option><?php endforeach ?>

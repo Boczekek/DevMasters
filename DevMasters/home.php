@@ -33,7 +33,7 @@ function feed($author=0) {
     if(!$list) {
         $hint=$q!==''?'Spróbuj innego hasła.':($following?'Obserwuj osoby, aby czytać ich posty w tym miejscu.':
             ($author?'Ten profil nie zawiera jeszcze postów.':'Zacznij od pytania o kod lub pokaż swój projekt.'));
-        echo '<section class="empty">'.icon('chat').'<h2>Brak postów</h2><p>'.$hint.'</p><a class="accent" href="'.($q!==''?'index.php':'?p=people').'">'.($q!==''?'Wyczyść wyszukiwanie':'Poznaj społeczność').' →</a></section>';
+        echo '<section class="empty">'.icon('chat').'<h2>Brak postów</h2><p>'.$hint.'</p><a class="accent" href="'.($q!==''?'index.php':'?p=people').'">'.($q!==''?'Wyczyść wyszukiwanie':'Poznaj społeczność').' '.icon('next').'</a></section>';
     }
     $attachments=fileList(array_slice($list,0,12));
     foreach(array_slice($list,0,12) as $p):
@@ -46,7 +46,7 @@ function feed($author=0) {
         <?php tags($p['tags']); ?>
         <div class="actions">
         <?php if($uid) echo button($p['liked']?'unlike':'like',$pid,icon('following').($p['liked']?' Lubisz':' Lubię').' ('.$p['total'].')',$p['liked']?'liked':'quiet');
-        else echo '<a href="?p=login">♡ '.$p['total'].'</a>'; ?>
+        else echo '<a class="btn quiet" aria-label="Zaloguj się, by polubić" href="?p=login">'.icon('following').' '.$p['total'].'</a>'; ?>
         <a class="btn quiet" href="#thread<?=$pid?>"><?=icon('chat')?> Komentarze (<?=count($comments)?>)</a>
         <?php if($uid==$p['user_id'] || $role>=3) echo button('remove',$pid,'Usuń','danger'); ?>
         </div>

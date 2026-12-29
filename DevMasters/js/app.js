@@ -1,4 +1,10 @@
 $(function () {
+    $('#toggle-password').on('click', function () {
+        const input = $('#password');
+        const show = input.attr('type') === 'password';
+        input.attr('type', show ? 'text' : 'password');
+        $(this).attr('aria-label', show ? 'Ukryj hasło' : 'Pokaż hasło').toggleClass('visible', show);
+    });
     $('form').on('submit', function (event) {
         if ($(this).find('.danger').length) {
             const account = this.elements.op.value === 'deleteuser';

@@ -28,3 +28,7 @@ Bez dodatkowych plików kompiluje się wersja z pustymi polami i miejscem na oś
 Własny jednostronicowy formularz zapisz jako `oswiadczenie-si.pdf`. Nie dodawaj danych osobowych, podpisu, protokołów ani skompilowanych dokumentów do repozytorium.
 
 Rozdział piąty zawiera plan weryfikacji. Przed złożeniem pracy autor powinien samodzielnie opisać przeprowadzone próby i wnioski, sprawdzić odwołania oraz zaktualizować informację o wykorzystaniu SI.
+
+## Skład zgodny z wytycznymi promotora
+
+Na Windows uruchom w tym folderze `kompiluj-final.cmd`, gdy oba lokalne pliki są na miejscu. Wymaga poleceń xelatex i biber w PATH. Skrypt zatrzyma się, jeśli brakuje Times New Roman. Nie sprawdza poprawności danych, podpisu ani wyników testów. Sprawdź dziennik kompilacji i PDF przed złożeniem. Pusta strona 2 jest zamierzona. Pierwszy widoczny numer strony to 3 przy abstrakcie. Przy wydruku wybierz rzeczywisty rozmiar strony A4.

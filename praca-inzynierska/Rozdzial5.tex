@@ -25,7 +25,7 @@ WF15, WF10 & Blokada, próba logowania, odblokowanie, usunięcie wpisu i~konta. 
 \sourcetab{plan na podstawie wymagań funkcjonalnych, opracowany z~pomocą Codex}
 \end{table}
 \clearpage
-Przy ocenie zabezpieczeń trzeba rozróżnić zachowanie interfejsu i~działanie serwera. Dostępność przycisku można sprawdzić w~przeglądarce, natomiast potwierdzenie wycofania transakcji wymaga porównania stanu bazy przed próbą i~po niej. Z~tego względu w~drugiej grupie prób określono również miejsce obserwacji (tabela~\ref{tab:kontrola}).
+Przy ocenie zabezpieczeń trzeba rozróżnić zachowanie interfejsu i~działanie serwera. Dostępność przycisku można sprawdzić w~przeglądarce, natomiast potwierdzenie wycofania transakcji wymaga porównania stanu bazy przed próbą i~po niej. Z~tego względu w~drugiej grupie prób określono również miejsce obserwacji (tabela~\ref{tab:kontrola}).\footnote{Przegląd kodu pozwala ustalić, czy przewidziano wycofanie zmian. Potwierdzenie skutku tej operacji wymaga odtworzenia błędu podczas próby.}
 
 \begin{table}[H]
 \centering

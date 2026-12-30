@@ -13,7 +13,7 @@ Poniższa konfiguracja służy do lokalnej demonstracji. Podane wartości są or
 \item ekran umożliwiający wyświetlenie widoku komputerowego o~szerokości 1280 pikseli lub użycie trybu symulacji w~przeglądarce.
 \end{itemize}
 
-Aplikacja wymaga PHP 8.1 lub nowszego, MySQLi z~mysqlnd, rozszerzenia Fileinfo oraz MariaDB. W~pakiecie XAMPP moduł oznaczony jako MySQL uruchamia MariaDB \parencite{xamppWin}.
+Aplikacja wymaga PHP 8.1 lub nowszego, MySQLi z~mysqlnd, rozszerzenia Fileinfo oraz MariaDB. W~pakiecie XAMPP moduł oznaczony jako MySQL uruchamia MariaDB \parencite{xamppWin}.\footnote{Wersję działającego serwera można odczytać w~phpMyAdmin w~sekcji informacji o~serwerze lub za pomocą zapytania \texttt{SELECT VERSION()}.}
 
 Przeglądarka powinna obsługiwać JavaScript i~pliki cookie. Biblioteka jQuery jest dołączona do projektu.
 
@@ -29,7 +29,7 @@ Opis dotyczy lokalnej instalacji w~systemie Windows. Przyjęto, że pakiet XAMPP
 \item Wybierz zakładkę „Import”, wskaż plik \texttt{DevM.sql} i~uruchom import. Sprawdź, czy w~bazie \texttt{devm} znajduje się dziesięć tabel, w~tym tabela \texttt{attachments}.
 \item Porównaj ustawienia w~pliku \texttt{dbconfig.php} z~konfiguracją serwera. Domyślne wartości obejmują host \texttt{localhost}, port 3306 i~bazę \texttt{devm}. Port bazy jest niezależny od portu serwera WWW.
 \item Otwórz \texttt{http://localhost/DevMasters/}. Jeśli Apache korzysta z~portu 8080, użyj adresu \texttt{http://localhost:8080/DevMasters/}.
-\item W~odizolowanej instalacji demonstracyjnej można dodatkowo zaimportować \texttt{Konta-testowe.sql}. Następnie należy sprawdzić dostęp do widoków zgodnie z~tabelą~\ref{tab:konta}.
+\item Plik \texttt{Konta-testowe.sql} zaimportuj tylko w~osobnej bazie demonstracyjnej. Sprawdź dostęp do widoków dla każdej rangi (tabela~\ref{tab:konta}).
 \end{enumerate}
 
 Jeżeli przeglądarka zgłasza brak strony, w~pierwszej kolejności należy sprawdzić port Apache i~położenie pliku głównego. Gdy aplikacja zgłasza problem z~bazą, należy zweryfikować stan usługi MariaDB, dane połączenia i~zakończenie importu.

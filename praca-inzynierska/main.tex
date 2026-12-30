@@ -1,17 +1,22 @@
 % DevMasters — samodzielny skład pracy według wymogów INiT, XeLaTeX + Biber.
-\documentclass[a4paper,twoside,12pt]{report}
+\documentclass[a4paper,oneside,12pt]{report}
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \ifdefined\WersjaKoncowa
+    \PackageError{DevMasters}{Times New Roman is required}{Install the font and rerun XeLaTeX}
+  \fi
   \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}
   \PackageWarningNoLine{DevMasters}{Install Times New Roman for the final copy}}
 \usepackage[polish]{babel}
-\usepackage[inner=30mm,outer=25mm,vmargin=25mm]{geometry}
+\addto\captionspolish{\renewcommand{\listtablename}{Wykaz tabel}\renewcommand{\listfigurename}{Wykaz rysunków}}
+\usepackage[left=30mm,right=20mm,top=25mm,bottom=25mm]{geometry}
 \usepackage{setspace,indentfirst,titlesec,needspace,enumitem,tocloft}
 \usepackage{array,booktabs,caption,float,graphicx,tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes}
 \usepackage[backend=biber,style=authoryear,sorting=nyt,sortcites,giveninits,maxcitenames=2,maxbibnames=99,uniquename=init]{biblatex}
 \addbibresource{Bibliografia.bib}
 \addbibresource{Netografia.bib}
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
 \DeclareNameAlias{sortname}{family-given}
 \DeclareFieldFormat[article,inproceedings]{title}{#1}
 \DeclareFieldFormat[online]{title}{\mkbibemph{#1}}
@@ -73,6 +78,8 @@
 \InputIfFileExists{dane-lokalne.tex}{}{}
 \begin{document}
 \input{Stronatytulowa}
+% Strona 2 jest liczona, bez folio i bez treści.
+\thispagestyle{empty}\null\clearpage
 \input{Abstrakt}
 \clearpage
 {\setstretch{1.25}\tableofcontents\clearpage}
@@ -80,12 +87,11 @@
 \input{Rozdzial1}
 \input{Rozdzial2}
 \input{Rozdzial3}
-\addtocounter{figure}{-1}\refstepcounter{figure}\label{ilefig}
+\makeatletter\edef\@currentlabel{\thefigure}\label{ilefig}\makeatother
 \input{Rozdzial4}
 \input{Rozdzial5}
 \input{Podsumowanie}
 \begingroup
-\raggedright
 \setlength{\bibitemsep}{1pt}
 \renewcommand{\bibfont}{\normalfont\singlespacing}
 \printbibliography[nottype=online,heading=bibintoc,title=Bibliografia]

@@ -1,9 +1,10 @@
 <?php
+
 if (!defined('DEVMASTERS')) {
-    header('Location: index.php?p=feed', true, 303);
-    exit;
+	header('Location: index.php?p=feed', true, 303);
+	exit;
 }
 
-$_SESSION=[];
+$_SESSION = [];
 session_destroy();
 redirectTo('index.php');

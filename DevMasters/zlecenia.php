@@ -1,7 +1,8 @@
 <?php
+
 if (!defined('DEVMASTERS')) {
-    header('Location: index.php?p=jobs', true, 303);
-    exit;
+	header('Location: index.php?p=jobs', true, 303);
+	exit;
 }
 
 $table = 'zlecenia';

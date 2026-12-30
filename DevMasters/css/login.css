@@ -1,40 +1,163 @@
-body.auth{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
-.return{display:flex;align-items:center;gap:8px;color:#c7c8ce;font-weight:600;font-size:14px}
-.return svg,#oknologowania svg{width:18px;height:18px}
-#main{
-    display:grid;place-items:center;flex:1;padding:44px 16px;
-    position:relative;isolation:isolate;
-    background:radial-gradient(ellipse at 23% 52%,#29182c88,transparent 48%),
-               radial-gradient(ellipse at 78% 45%,#10322c80,transparent 50%)
+body.auth {
+	min-height: 100vh;
+	min-height: 100svh;
+	display: flex;
+	flex-direction: column;
 }
-#main:before{
-    content:"";position:absolute;inset:0;z-index:-1;
-    background:url(../images/wave.svg) center/100% 100% no-repeat;opacity:.44
+
+.return {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: #c7c8ce;
+	font-weight: 600;
+	font-size: 14px;
 }
-#oknologowania{
-    width:min(100%,430px);margin:0;padding:36px 38px 28px;
-    background:linear-gradient(145deg,#19161f,#101114 40%);border-color:#35343e;
-    box-shadow:0 24px 70px #0009
+
+.return svg, #oknologowania svg {
+	width: 18px;
+	height: 18px;
 }
-#oknologowania h1{font-size:30px;letter-spacing:-1px;margin-bottom:24px;line-height:1.2}
-#oknologowania label{font-size:14px;font-weight:600;margin:18px 0 7px}
-.field{display:flex;align-items:center;position:relative}
-.field>svg{position:absolute;left:15px;pointer-events:none;color:#a6a7b3}
-.field input{padding:14px 44px;border-radius:12px}
-.field input:focus{border-color:transparent;background:linear-gradient(#0b0c10,#0b0c10) padding-box,var(--tint) border-box;outline:none}
-.field:focus-within>svg{stroke:url(#tint)}
-#toggle-password{position:absolute;right:4px;padding:10px;background:none;color:#b9bac6}
-#toggle-password:hover{color:white}
-#toggle-password:not(.visible) svg:last-child,#toggle-password.visible svg:first-child{display:none}
-#zaloguj{width:100%;margin-top:26px;min-height:46px;font-size:15px;border-radius:24px}
-.switch{border-top:1px solid var(--line);margin-top:26px;padding-top:22px;text-align:center;color:#b2b3be;font-size:14px}
-.switch a{font-weight:600;margin-left:4px}
-@media(max-width:520px){
-    #main{padding:26px 15px}
-    #oknologowania{padding:28px 22px 24px}
-    #oknologowania h1{font-size:26px}
-    .auth .top{gap:4px}
-    .auth .return{gap:4px;font-size:12px}
-    .auth .brand{font-size:20px}
+
+#main {
+	display: grid;
+	place-items: center;
+	flex: 1;
+	padding: 44px 16px;
+	position: relative;
+	isolation: isolate;
+	background: radial-gradient(ellipse at 23% 52%, #29182c88, transparent 48%),
+		radial-gradient(ellipse at 78% 45%, #10322c80, transparent 50%);
 }
-@media(forced-colors:active){.field input:focus{outline:2px solid Highlight}}
+
+#main:before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: url(../images/wave.svg) center/100% 100% no-repeat;
+	opacity: .44;
+}
+
+#oknologowania {
+	width: min(100%, 430px);
+	margin: 0;
+	padding: 36px 38px 28px;
+	background: linear-gradient(145deg, #19161f, #101114 40%);
+	border-color: #35343e;
+	box-shadow: 0 24px 70px #0009;
+}
+
+#oknologowania h1 {
+	font-size: 30px;
+	letter-spacing: -1px;
+	margin-bottom: 24px;
+	line-height: 1.2;
+}
+
+#oknologowania label {
+	font-size: 14px;
+	font-weight: 600;
+	margin: 18px 0 7px;
+}
+
+.field {
+	display: flex;
+	align-items: center;
+	position: relative;
+}
+
+.field > svg {
+	position: absolute;
+	left: 15px;
+	pointer-events: none;
+	color: #a6a7b3;
+}
+
+.field input {
+	padding: 14px 44px;
+	border-radius: 12px;
+}
+
+.field input:focus {
+	border-color: transparent;
+	background: linear-gradient(#0b0c10, #0b0c10) padding-box, var(--tint) border-box;
+	outline: none;
+}
+
+.field:focus-within > svg {
+	stroke: url(#tint);
+}
+
+#toggle-password {
+	position: absolute;
+	right: 4px;
+	padding: 10px;
+	background: none;
+	color: #b9bac6;
+}
+
+#toggle-password:hover {
+	color: white;
+}
+
+#toggle-password:not(.visible) svg:last-child, #toggle-password.visible svg:first-child {
+	display: none;
+}
+
+#zaloguj {
+	width: 100%;
+	margin-top: 26px;
+	min-height: 46px;
+	font-size: 15px;
+	border-radius: 24px;
+}
+
+.switch {
+	border-top: 1px solid var(--line);
+	margin-top: 26px;
+	padding-top: 22px;
+	text-align: center;
+	color: #b2b3be;
+	font-size: 14px;
+}
+
+.switch a {
+	font-weight: 600;
+	margin-left: 4px;
+}
+
+@media (max-width: 520px) {
+	#main {
+		padding: 26px 15px;
+	}
+
+	#oknologowania {
+		padding: 28px 22px 24px;
+	}
+
+	#oknologowania h1 {
+		font-size: 26px;
+	}
+
+	.auth .top {
+		gap: 4px;
+	}
+
+	.auth .return {
+		gap: 4px;
+		font-size: 12px;
+	}
+
+	.auth .brand {
+		font-size: 20px;
+	}
+
+}
+
+@media (forced-colors: active) {
+	.field input:focus {
+		outline: 2px solid Highlight;
+	}
+
+}

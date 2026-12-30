@@ -1,0 +1,102 @@
+% DevMasters — samodzielny skład pracy według wymogów INiT, XeLaTeX + Biber.
+\documentclass[a4paper,twoside,12pt]{report}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}
+  \PackageWarningNoLine{DevMasters}{Install Times New Roman for the final copy}}
+\usepackage[polish]{babel}
+\usepackage[inner=30mm,outer=25mm,vmargin=25mm]{geometry}
+\usepackage{setspace,indentfirst,titlesec,needspace,enumitem,tocloft}
+\usepackage{array,booktabs,caption,float,graphicx,tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes}
+\usepackage[backend=biber,style=authoryear,sorting=nyt,sortcites,giveninits,maxcitenames=2,maxbibnames=99,uniquename=init]{biblatex}
+\addbibresource{Bibliografia.bib}
+\addbibresource{Netografia.bib}
+\DeclareNameAlias{sortname}{family-given}
+\DeclareFieldFormat[article,inproceedings]{title}{#1}
+\DeclareFieldFormat[online]{title}{\mkbibemph{#1}}
+\usepackage[hidelinks,unicode,pdftitle={Portal społecznościowy dla programistów}]{hyperref}
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\normalfont\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+\pagestyle{plain}
+\onehalfspacing
+\raggedbottom
+\setlength{\parindent}{7.5mm}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{nosep}
+\setlist[itemize]{midpenalty=10000,beginpenalty=10000}
+\newcommand{\tytul}{\normalfont\bfseries\fontsize{16}{20}\selectfont}
+\newcommand{\podtytul}{\normalfont\bfseries\fontsize{14}{18}\selectfont}
+\titleformat{\chapter}{\tytul}{\thechapter.}{.5em}{}
+\titleformat{\section}{\podtytul}{\thesection.}{.5em}{}
+\titleformat{\subsection}{\podtytul}{\thesubsection.}{.5em}{}
+\titlespacing{\chapter}{0pt}{12pt}{12pt}
+\titlespacing{\section}{0pt}{6pt}{6pt}
+\titlespacing{\subsection}{0pt}{6pt}{6pt}
+\renewcommand{\cfttoctitlefont}{\tytul}
+\renewcommand{\cftlottitlefont}{\tytul}
+\renewcommand{\cftloftitlefont}{\tytul}
+\setlength{\cftbeforetoctitleskip}{12pt}
+\setlength{\cftaftertoctitleskip}{12pt}
+\setlength{\cftbeforeloftitleskip}{12pt}
+\setlength{\cftafterloftitleskip}{12pt}
+\setlength{\cftbeforelottitleskip}{12pt}
+\setlength{\cftafterlottitleskip}{12pt}
+\setlength{\cftbeforechapskip}{3pt}
+\counterwithout{table}{chapter}
+\counterwithout{figure}{chapter}
+\graphicspath{{rysunki/}}
+\addto\captionspolish{\renewcommand{\figurename}{Rysunek}\renewcommand{\tablename}{Tabela}}
+\DeclareCaptionFont{opis}{\fontsize{11}{13}\selectfont}
+\captionsetup{font=opis,singlelinecheck=false,justification=raggedright}
+\captionsetup[table]{position=above,labelsep=space}
+\captionsetup[figure]{position=below,labelsep=period}
+\setlength{\intextsep}{10pt}
+\AtBeginEnvironment{tabular}{\singlespacing\footnotesize}
+\newcommand{\sourcefig}[1]{\par\begingroup\raggedleft\singlespacing\footnotesize\itshape Źródło: #1\par\endgroup}
+\let\sourcetab\sourcefig
+\newcommand{\ilustracja}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=#1\linewidth]{#2.png}
+  \caption{#3}\label{fig:#2}\sourcefig{#4}\end{figure}}
+\newcommand{\widok}[3][1]{\ilustracja{#1}{#2}{#3}{zrzut ekranu aplikacji DevMasters, dane demonstracyjne}}
+\newcommand{\kadr}[3]{\ilustracja{1}{#1}{#2}{kod aplikacji DevMasters, plik \texttt{#3}}}
+\newcounter{liczniklit}
+\AtEveryBibitem{\stepcounter{liczniklit}\clearlist{language}\ifentrytype{online}{}{\clearfield{url}}}
+\newcommand{\bezNumeru}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\autorPracy}{[imię i nazwisko]}
+\newcommand{\album}{[numer]}
+\newcommand{\urodzenie}{[rok]}
+\newcommand{\promotor}{[promotor]}
+\newcommand{\podKierunkiem}{[promotor w dopełniaczu]}
+\InputIfFileExists{dane-lokalne.tex}{}{}
+\begin{document}
+\input{Stronatytulowa}
+\input{Abstrakt}
+\clearpage
+{\setstretch{1.25}\tableofcontents\clearpage}
+\input{Wstep}
+\input{Rozdzial1}
+\input{Rozdzial2}
+\input{Rozdzial3}
+\addtocounter{figure}{-1}\refstepcounter{figure}\label{ilefig}
+\input{Rozdzial4}
+\input{Rozdzial5}
+\input{Podsumowanie}
+\begingroup
+\raggedright
+\setlength{\bibitemsep}{1pt}
+\renewcommand{\bibfont}{\normalfont\singlespacing}
+\printbibliography[nottype=online,heading=bibintoc,title=Bibliografia]
+\printbibliography[type=online,heading=bibintoc,title=Netografia]
+\addtocounter{liczniklit}{-1}\refstepcounter{liczniklit}\label{liczbalit}
+\endgroup
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+\par\medskip
+\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+\input{Oswiadczenie}
+\end{document}

@@ -1,0 +1,246 @@
+\chapter{Opis działania systemu}
+
+W~portalu DevMasters autor postu może prowadzić publiczną dyskusję, a~autor prośby o~pomoc może omówić szczegóły zadania w~wiadomości prywatnej. Różnica między tymi sytuacjami dotyczy przede wszystkim doboru odbiorców. W~pierwszym przypadku komentarze są widoczne na tablicy, w~drugim treść rozmowy mogą odczytać wyłącznie jej uczestnicy.\footnote{Opis modułów i~diagramy w~tym rozdziale opracowano z~pomocą ChatGPT i~Codex na podstawie kodu DevMasters oraz schematu SQL. Zakres wsparcia opisano na końcu pracy.}
+
+\section{Środowisko i~struktura}
+
+Aplikację przygotowano do uruchomienia w~środowisku PHP z~rozszerzeniem MySQLi i~serwerem MariaDB. Plik \texttt{index.php} rozpoczyna sesję i~odczytuje z~bazy bieżącą rangę użytkownika. Następnie ustala, czy użytkownik ma dostęp do wybranej strony. Dzięki temu po zmianie rangi nowe uprawnienia obowiązują od następnego żądania.
+
+Podział programu na moduły można oprzeć na decyzjach projektowych, które mogą się zmienić \parencite{parnas1972}. Przykładowo konfigurację połączenia i~wykonywanie zapytań skupiono w~pliku \texttt{dbconfig.php}. Zmiana adresu serwera bazy wymaga wtedy edycji jednego pliku.
+
+Funkcja \texttt{queryDB()} przyjmuje instrukcję SQL i~listę parametrów. Połączenie wykorzystuje kodowanie \texttt{utf8mb4} (rys.~\ref{fig:sql}).
+
+\kadr{sql}{Nawiązanie połączenia i~wykonanie instrukcji z~parametrami}{dbconfig.php}
+
+Tekst wpisany w~formularzu stanowi parametr przygotowanego zapytania. Dzięki temu apostrof w~opisie pozostaje częścią danych \parencite{phpPrep}. Zwrócony obiekt pozwala odczytać wynik lub liczbę zmienionych rekordów.
+
+\clearpage
+\section{Analiza przepływu danych}
+
+Przykładowy przebieg współpracy rozpoczyna się od opublikowania prośby o~poprawienie raportu sprzedaży. Autor wpisuje tytuł, opisuje powtarzające się wiersze raportu i~wskazuje SQL jako technologię związaną z~zadaniem. Identyfikator autora serwer pobiera z~sesji. Po sprawdzeniu pól formularza aplikacja zapisuje rekord w~tabeli \texttt{zlecenia}.
+
+W~widoku „Moje prośby” autor widzi własne zgłoszenia z~informacją o~ich stanie. W~widoku „Zlecenia” deweloper widzi otwarte zadania pozostałych osób. Oba widoki korzystają z~jednego rekordu. Po zamknięciu prośby przez autora zadanie znika z~listy otwartych zleceń, a~autor może je później ponownie udostępnić.
+
+Po zapisaniu prośby deweloper może odczytać ją w~osobnej sesji. Diagram sekwencji obejmuje wymianę żądań po zalogowaniu obu osób (rys.~\ref{fig:seq}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.945cm,font=\footnotesize,blok/.style={draw,minimum width=2.8cm,minimum height=.76cm,fill=white},msg/.style={-{Latex}},odp/.style={dashed,-{Straight Barb}}]
+\foreach \x/\n in {0/Autor,4.4/Serwer PHP,8.8/MariaDB,13.2/Deweloper}{
+\node[blok] at (\x,0) {\n};
+\draw[dashed,gray] (\x,-.38)--(\x,-7.95);}
+\foreach \a/\b/\y/\n in {0/4.4/1/Prześlij prośbę,4.4/8.8/1.8/Zapisz wpis,13.2/4.4/4.4/Otwórz zlecenia,4.4/8.8/5.3/Odczytaj otwarte wpisy}{
+\draw[msg] (\a,-\y)-- node[above,fill=white,inner sep=1pt]{\n} (\b,-\y);}
+\foreach \a/\b/\y/\n in {8.8/4.4/2.6/Potwierdzenie,4.4/0/3.4/Przekierowanie,8.8/4.4/6.2/Wiersze wyniku,4.4/13.2/7.2/Lista zleceń w~HTML}{
+\draw[odp] (\a,-\y)-- node[above,fill=white,inner sep=1pt]{\n} (\b,-\y);}
+\end{tikzpicture}
+\caption{Publikacja prośby i~odczyt listy zleceń}\label{fig:seq}
+\sourcefig{opracowanie na podstawie kodu DevMasters i~notacji UML \parencite{UML}}
+\end{figure}
+
+Deweloper pobiera aktualny stan ogłoszeń w~chwili otwarcia listy. Zapisanie prośby przez autora nie odświeża widoku otwartego wcześniej przez inną osobę. W~odróżnieniu od rozmowy prywatnej lista zleceń nie wysyła cyklicznych zapytań do serwera.
+
+\clearpage
+\section{Struktura bazy danych}
+
+W~modelu encji i~związków wyróżnia się obiekty i~łączące je zależności \parencite{chen1976}. W~schemacie DevMasters strzałki prowadzą od tabel z~kluczami obcymi do tabel nadrzędnych (rys.~\ref{fig:devm-erd}). Każdy załącznik należy do jednego postu albo jednej wiadomości.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,box/.style={draw,minimum width=3.3cm,align=center,inner sep=5pt},link/.style={-Latex}]
+\node[box] (u) at (0,0) {\textbf{users}\\id, login, ranga};
+\node[box] (r) at (0,2) {\textbf{rangi}\\id, nazwa};
+\node[box] (z) at (-5,2) {\textbf{zlecenia}\\id, user\_id, status};
+\node[box] (g) at (-5,0) {\textbf{zgloszenia}\\id, user\_id};
+\node[box] (m) at (-5,-2) {\textbf{messages}\\id, sender, recipient};
+\node[box] (f) at (0,-2) {\textbf{follows}\\follower, followed};
+\node[box] (p) at (5,0) {\textbf{posts}\\id, user\_id};
+\node[box] (c) at (5,2) {\textbf{comments}\\id, post\_id, user\_id};
+\node[box] (l) at (5,-2) {\textbf{likes}\\post\_id, user\_id};
+\node[box] (a) at (0,-3.8) {\textbf{attachments}\\post\_id, message\_id};
+\draw[link] (a.west) -| (m.south);
+\draw[link] (a.east) -- (7.2,-3.8) |- (p.east);
+\foreach \x in {z,g,m,f,p,c,l} \draw[link] (\x) -- (u);
+\draw[link] (u) -- (r);
+\draw[link] (c) -- (p);
+\draw[link] (l) -- (p);
+\end{tikzpicture}
+\caption{Zależności między tabelami DevMasters z~wybranymi kolumnami}
+\label{fig:devm-erd}
+\sourcefig{opracowanie na podstawie schematu \texttt{DevM.sql}}
+\end{figure}
+
+Każde konto odwołuje się do jednej rangi. Jednej randze można przypisać wiele kont. Kolumna \texttt{login} ma ograniczenie unikalności. Z~kolei w~tabeli \texttt{likes} dopiero para identyfikatorów użytkownika i~postu wyznacza pojedynczą reakcję. Użytkownik może polubić wiele postów, ale każdy z~nich tylko raz.
+
+W~tabelach \texttt{follows} i~\texttt{messages} oba klucze obce wskazują konta użytkowników. Kierunek relacji ma znaczenie. Obserwowanie innej osoby nie wymaga wzajemności. W~przypadku wiadomości odróżnienie nadawcy od odbiorcy pozwala wyznaczyć liczbę nieprzeczytanych wiadomości dla każdej ze stron.
+
+Przy usunięciu postu reguła \texttt{ON DELETE CASCADE} powoduje usunięcie powiązanych komentarzy i~polubień. Dla próśb oraz zgłoszeń kolejność operacji określa skrypt obsługi kont, który najpierw usuwa wpisy zależne, a~dopiero później konto. Oba rozwiązania zapobiegają pozostawieniu treści bez powiązania z~istniejącym rekordem nadrzędnym \parencite{foreignKeys}.
+
+Nazwa i~typ załącznika są zapisane w~tabeli \texttt{attachments} obok zawartości pliku w~kolumnie typu \texttt{MEDIUMBLOB}. Usunięcie wiadomości lub postu usuwa również powiązane pliki.
+
+\clearpage
+\section{Budowa strony internetowej}
+
+W~nagłówku umieszczono wyszukiwarkę oraz dostęp do konta. W~widoku komputerowym obok głównej kolumny znajdują się menu i~informacje o~społeczności. W~węższym oknie nawigacja przenosi się nad treść, a~dodatkowe informacje pod listę wpisów. Adres strony zawiera oznaczenie widoku, dzięki czemu wybrany profil można ponownie otworzyć bez przechodzenia przez tablicę.
+
+Plik główny zawiera listę dozwolonych widoków i~minimalnych rang. Przykładowo parametr \texttt{p=jobs} oznacza listę cudzych zleceń, a~\texttt{p=mine} otwiera własne prośby. Po sprawdzeniu uprawnień obie wartości kierują do pliku \texttt{prosby.php}. Wybór filtra zależy od kontekstu widoku. Nazwy skryptu nie pobiera się bezpośrednio z~adresu podanego przez użytkownika.
+
+\subsection{Przygotowanie tablicy i~wyników wyszukiwania}
+
+Podczas wyświetlania tablicy serwer pobiera dane postu, login autora i~nazwę rangi. Dodatkowe zapytania w~obrębie instrukcji SELECT wyznaczają liczbę polubień i~informację o~reakcji bieżącego użytkownika. Pierwsza wartość jest wspólna dla wszystkich czytelników. Druga decyduje o~wyglądzie przycisku na konkretnym koncie.
+
+Wyszukiwanie obejmuje treść, fragment kodu, oznaczenia tematyczne oraz login autora. Wpisanie frazy SQL może zwrócić zarówno post oznaczony tagiem SQL, jak i~wpis zawierający tę frazę w~opisie. Filtr profilu dodatkowo ogranicza wynik do jednego autora. W~widoku obserwowanych osób warunek \texttt{EXISTS} sprawdza obecność odpowiedniej pary identyfikatorów w~tabeli \texttt{follows}.
+
+\subsection{Podział wyników na strony}
+
+Pojedyncza strona tablicy mieści dwanaście postów. Zapytanie może zwrócić trzynasty rekord, którego obecność oznacza, że należy udostępnić odsyłacz do kolejnej strony. Dzięki temu do wyświetlenia nawigacji nie jest konieczne liczenie wszystkich wyników. Po przejściu dalej aplikacja zmienia przesunięcie o~dwanaście pozycji i~zachowuje dotychczasowe kryteria wyszukiwania.
+
+Posty są uporządkowane malejąco według identyfikatora. Jeżeli w~trakcie przeglądania ktoś doda wpis, ostatni post z~pierwszej strony może ponownie pojawić się na początku drugiej. Wynika to z~przesunięcia miejsca, od którego serwer pobiera kolejną porcję danych.
+
+\clearpage
+\section{Implementacja logiki witryny}
+
+Działania zmieniające stan aplikacji są obsługiwane w~pliku \texttt{actions.php}. Wartość pola \texttt{op} wskazuje żądaną czynność, a~identyfikator wpisu określa jej przedmiot. Uprawnienia do wykonania operacji zależą od danych konta oraz od relacji między użytkownikiem i~wybranym rekordem.
+
+\subsection{Rejestracja i~ochrona konta}
+
+Przy rejestracji serwer sprawdza login, adres e-mail i~długość hasła. Hasło jest przetwarzane za pomocą funkcji \texttt{password\_hash}. Podczas logowania aplikacja pobiera skrót przypisany do loginu i~sprawdza zgodność wprowadzonego hasła za pomocą \texttt{password\_verify} \parencite{phpPass}. Po udanym logowaniu serwer zmienia identyfikator sesji.
+
+Dla kont pochodzących ze starszej wersji bazy przewidziano jednorazową aktualizację skrótu przy poprawnym logowaniu. Aktualizacja nie wymaga zapisania jawnego hasła w~tabeli. Niezależnie od sposobu utworzenia konta użytkownik może zmienić hasło w~swoim profilu po potwierdzeniu dotychczasowego hasła.
+
+\subsection{Autorstwo treści i~moderacja}
+
+Post oraz komentarz odwołują się do konta autora. Przy zmianie treści postu aplikacja sprawdza zgodność identyfikatora zalogowanej osoby z~identyfikatorem właściciela. Moderator może usunąć cudzy wpis, ale nie może przeredagować go w~imieniu autora. Usunięcie komentarza pozostawia sam post i~pozostałe odpowiedzi.
+
+Moderator może zablokować, odblokować lub usunąć konto użytkownika bądź dewelopera. Administrator może dodatkowo zarządzać kontem moderatora. Warunek niższej rangi obowiązuje w~zapytaniu do bazy, dzięki czemu dotyczy również żądań wysłanych z~pominięciem formularza.
+
+\subsection{Polubienia i~obserwowanie}
+
+Podczas wyświetlania wpisu aplikacja ustala, czy zalogowana osoba wcześniej dodała polubienie. W~zależności od wyniku formularz przesyła polecenie dodania lub usunięcia reakcji. Próba ponownego utworzenia tej samej pary identyfikatorów jest pomijana przez instrukcję \texttt{INSERT IGNORE}. Wycofanie reakcji usuwa wiersz wskazany przez oba identyfikatory.
+
+Podobnie działa obserwowanie profilu. W~tym przypadku obie wartości dotyczą kont, dlatego dodatkowo sprawdzana jest ich nierówność. Zapobiega to dodaniu własnego profilu do zbioru obserwowanych osób.
+
+\clearpage
+\subsection{Rozpatrywanie zgłoszeń}
+
+Przy składaniu wniosku o~rangę dewelopera aplikacja sprawdza aktualną rangę i~stan wcześniejszego zgłoszenia. Zmiana stanu z~0 na~1 oraz dodanie wniosku należą do tej samej transakcji. Kolejna próba złożenia wniosku przy stanie~1 nie spełnia warunku aktualizacji konta.
+
+Podczas rozpatrywania wniosku aplikacja blokuje wybrany rekord do końca transakcji i~odczytuje z~niego identyfikator wnioskodawcy. Akceptacja nadaje rangę~2 i~ustawia stan zgłoszenia na~2. Odrzucenie pozostawia rangę~1 i~przywraca stan~0. W~obu przypadkach wniosek znika z~kolejki. Jeżeli aktualizacja konta się nie powiedzie, wycofanie transakcji przywraca usunięty wpis.
+
+Blokada rekordu na czas transakcji ogranicza ryzyko równoczesnego rozpatrzenia tego samego wniosku przez dwie osoby (rys.~\ref{fig:decyzja}) \parencite{dbTx}.
+
+\kadr{decyzja}{Obsługa decyzji moderatora w~ramach transakcji}{actions.php}
+
+Serwer pobiera identyfikator wnioskodawcy z~zapisanego zgłoszenia. Transakcję zatwierdza dopiero po zmianie danych konta.
+
+Odrzucenie zgłoszenia pozwala ponownie złożyć wniosek. Aktualny schemat nie przechowuje historii odrzuconych wniosków ani uzasadnień decyzji. Stan~0 informuje jedynie, że użytkownik nie ma aktywnego zgłoszenia.
+
+\clearpage
+\section{Przesyłanie danych}
+
+Formularze przekazują zmiany metodą POST wraz z~tokenem przypisanym do sesji. Skrypt serwera sprawdza token i~uprawnienia do wykonania danej operacji. Przy edycji prośby zapytanie uwzględnia jednocześnie identyfikator wpisu i~jego autora. Wartości pól są przekazywane jako parametry instrukcji SQL.
+
+W~otwartej rozmowie skrypt \texttt{app.js} co około cztery sekundy pobiera najnowsze wiadomości. W~zapytaniu uwzględniane są oba kierunki komunikacji między zalogowaną osobą a~rozmówcą. Starsze wiadomości można odczytać w~partiach po 50 wpisów. Podczas przeglądania archiwum automatyczne odświeżanie jest wstrzymane.
+
+Token służy do powiązania formularza z~sesją, w~której został utworzony. Weryfikacja tokenu ogranicza ryzyko wykonania niezamierzonego żądania z~obcej strony \parencite{csrf}. Niezależnie od tego mechanizmu serwer sprawdza, czy uczestnik rozmowy jest uprawniony do odczytu danego zbioru wiadomości.
+
+\subsection{Aktualizacja okna rozmowy}
+
+Metoda \texttt{jQuery.get()} pobiera fragment dokumentu bez ponownego ładowania całej strony \parencite{jqGet}. Skrypt porównuje identyfikator ostatniej wiadomości w~odpowiedzi z~identyfikatorem ostatniego wyświetlonego wpisu. Przy różnicy odświeża obszar historii, pozostawiając formularz bez zmian. Kolejne wywołanie jest planowane po zakończeniu poprzedniego żądania. W~ukrytej karcie pobieranie zostaje wstrzymane.
+
+Działanie klawisza Enter zależy od tego, w~którym polu znajduje się kursor (rys.~\ref{fig:enter}).
+
+\kadr{enter}{Obsługa klawisza Enter w~komunikatorze}{js/app.js}
+
+W~polu wiadomości kombinacja Shift+Enter rozpoczyna nowy wiersz. W~edytorze kodu sam Enter wystarcza do przejścia do kolejnego wiersza. Dodatkowo sprawdzany jest stan komponowania znaku, aby zatwierdzenie znaku przez metodę wprowadzania tekstu nie spowodowało przedwczesnego wysłania wiadomości.
+
+\clearpage
+\subsection{Przesyłanie plików i~fragmentów kodu}
+
+Zarówno formularz postu, jak i~formularz wiadomości przesyłają dane w~formacie \texttt{multipart/form-data}. Treść, kod i~pliki są opcjonalne, ale co najmniej jeden z~tych elementów musi być obecny. Dzięki temu autor może wysłać sam zrzut ekranu. Podczas edycji postu uwzględniane są również pozostawione wcześniej załączniki.
+
+Funkcja \texttt{uploadedFiles()} sprawdza wynik transferu, wielkość danych i~rozszerzenie nazwy. W~przypadku obrazu skrypt porównuje rozpoznany format z~rozszerzeniem i~sprawdza liczbę pikseli. Dla plików tekstowych weryfikuje kodowanie UTF-8. W~przypadku PDF i~ZIP sprawdza początek pliku. Taka weryfikacja nie wykrywa złośliwej zawartości dokumentów ani archiwów.
+
+Zapis treści i~załączników odbywa się w~jednej transakcji. Gdy ostatni z~plików nie może zostać zapisany, wycofanie zmian obejmuje również wcześniej dodane pliki oraz sam wpis. Podczas edycji wycofanie transakcji przywraca również załączniki zaznaczone do usunięcia. Lista postów zawiera nazwy i~rozmiary plików. Przeglądarka pobiera dane obrazu lub dokumentu w~osobnym żądaniu.
+
+O~dostępie do pliku decyduje powiązanie z~treścią nadrzędną. W~przypadku wiadomości zapytanie porównuje identyfikator bieżącego użytkownika z~identyfikatorami obu rozmówców. Przekazanie adresu pliku osobie trzeciej nie daje jej dostępu do zawartości. Ranga moderatora ani administratora nie zmienia tego warunku.
+
+Kod jest przechowywany jako tekst z~osobnym oznaczeniem języka. Zastosowanie elementów \texttt{pre} i~\texttt{code} pozwala zachować wcięcia. Przed wstawieniem kodu do dokumentu funkcja \texttt{htmlspecialchars} zamienia znaki specjalne na encje HTML. Przeglądarka wyświetla więc znaczniki wpisane przez autora jako część przykładu.
+
+\subsection{Blokada konta a~usunięcie danych}
+
+Blokada zmienia pole \texttt{blocked} i~zwiększa numer wersji sesji konta. Serwer odrzuca logowanie na zablokowane konto. Przy następnym żądaniu z~wcześniej otwartej sesji porównuje jej numer z~wartością zapisaną w~bazie. Po odblokowaniu użytkownik musi ponownie podać dane logowania, nawet jeżeli w~czasie blokady nie otworzył portalu.
+
+Usunięcie konta obejmuje jego posty wraz z~dyskusjami, komentarze pod innymi wpisami, polubienia, obserwacje, prośby i~zgłoszenia. Z~historii obu rozmówców znikają zarówno wiadomości wysłane, jak i~odebrane przez usuwaną osobę oraz załączone do nich pliki.
+
+\clearpage
+\section{Interfejs użytkownika}
+Przykład z~raportem sprzedaży pokazuje drogę od publikacji pytania do rozmowy z~deweloperem.
+\subsection{Logowanie i~nawigacja}
+
+Ekran logowania umożliwia przejście do rejestracji lub powrót na tablicę (rys.~\ref{fig:login}). Po błędzie rejestracji trzeba ponownie podać hasło.
+
+\widok[.71]{login}{Ekran logowania z~odsyłaczem do rejestracji}
+
+Po zalogowaniu można opublikować post lub wystąpić o~rangę dewelopera (rys.~\ref{fig:feed}). Stan wysłanego wniosku jest widoczny w~zakładce „Moje prośby”.
+
+\widok[.78]{feed}{Tablica z~zaproszeniem do złożenia wniosku o~rangę dewelopera}
+
+\clearpage
+\subsection{Profil i~publiczna dyskusja}
+
+Profil łączy opis autora z~historią jego wpisów (rys.~\ref{fig:profile}). Obserwowanie ułatwia powrót do publikacji wybranej osoby. Rozmowę prywatną można rozpocząć niezależnie od obserwowania.
+
+\widok[.81]{profile}{Profil obserwowanej osoby i~lista jej wpisów}
+
+W~dyskusji o~raporcie deweloper dopytuje o~sposób łączenia tabel (rys.~\ref{fig:post}). Oznaczenie „Lubisz” pozwala rozpoznać własną reakcję również bez rozróżniania kolorów.
+
+\widok[.57]{post}{Post z~polubieniem i~odpowiedzią dewelopera}
+
+\subsection{Prośby i~zlecenia}
+
+Autor może zmienić opis zadania lub zakończyć poszukiwanie pomocy. Formularz edycji rozwija się pod wybraną prośbą (rys.~\ref{fig:mine}). Po zamknięciu ogłoszenie pozostaje na liście autora.
+
+\widok[.9]{mine}{Widok autora otwartej prośby}
+
+Deweloper widzi to samo zadanie wśród otwartych zleceń (rys.~\ref{fig:jobs}). Przycisk „Napisz do autora” otwiera rozmowę i~wstawia do pola wiadomości tytuł prośby. Deweloper może go uzupełnić lub usunąć przed wysłaniem.
+
+\widok[.9]{jobs}{Lista zleceń dostępnych dla dewelopera}
+
+\clearpage
+\subsection{Wiadomości prywatne}
+
+Wiadomości dwóch osób tworzą jeden wątek, nawet jeśli dotyczą kilku zleceń. Tytuł prośby pozwala rozpoznać, którego zadania dotyczy odpowiedź (rys.~\ref{fig:chat}).
+
+\widok{chat}{Historia rozmowy o~raporcie sprzedaży}
+
+
+Własne wiadomości są wyrównane do prawej krawędzi, a~wypowiedzi rozmówcy do lewej. Przy każdej wiadomości widnieje czas wysłania. Gdy w~trakcie przeglądania starszych ustaleń nadejdzie odpowiedź, użytkownik może dokończyć lekturę bez ponownego szukania miejsca, w~którym ją przerwał.
+
+O~tym, kto ma dostęp do materiałów, decyduje miejsce ich publikacji. Jeśli deweloper prosi o~przykładowe dane do raportu, autor może załączyć plik w~rozmowie. Na tablicy może później zamieścić samo poprawione zapytanie SQL, pomijając zawartość pliku i~prywatne ustalenia.
+
+\clearpage
+\subsection{Obsługa portalu na małym ekranie}
+
+W~wąskim oknie menu przenosi się nad tablicę, a~dodatkowe informacje o~społeczności trafiają pod posty. W~obu układach formularz publikacji pozostaje przy liście wpisów (rys.~\ref{fig:feed} i~\ref{fig:mobile}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=12.4cm]{mobile.png}
+\caption{Układ tablicy przy szerokości okna 360 pikseli}\label{fig:mobile}
+\sourcefig{zrzut ekranu aplikacji DevMasters, dane demonstracyjne}
+\end{figure}
+
+Ikony pochodzą z~pakietu \texttt{lucide-static} w~wersji 0.468.0. Bibliotekę Lucide udostępniono na licencji ISC, a~część symboli pochodzi z~projektu Feather objętego licencją MIT \parencite{lucide}. Funkcja \texttt{icon()} z~pliku \texttt{views.php} wybiera symbole z~lokalnego pliku \texttt{images/lucide/icons.svg}.
+
+\clearpage
+\subsection{Narzędzia moderatora i~administratora}
+
+Panel zgłoszeń zawiera wnioski o~przyznanie rangi dewelopera. Przed podjęciem decyzji moderator może odczytać opis doświadczenia i~wykaz technologii oraz przejść do profilu wnioskodawcy (rys.~\ref{fig:decision}).
+
+\widok[.88]{decision}{Wniosek oczekujący na decyzję moderatora}
+
+W~widoku „Użytkownicy” (rys.~\ref{fig:users}) przy koncie widnieje jego stan. Zależnie od stanu można wybrać „Zablokuj” lub „Odblokuj”. Osobny przycisk „Usuń konto” wywołuje ostrzeżenie o~trwałej utracie danych.
+
+\widok[.9]{users}{Lista kont widoczna dla administratora}
+

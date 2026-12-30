@@ -1,39 +1,74 @@
 \chapter{Testy i~weryfikacja}
-
-Weryfikacja obejmie działanie portalu z~perspektywy użytkowników o~różnych rangach oraz zgodność zmian w~bazie danych z~oczekiwanym wynikiem operacji.
-
+Plan obejmuje 15 wymagań funkcjonalnych, 8~niefunkcjonalnych i~8~jakościowych. Dla każdej próby określono oczekiwany efekt.\footnote{Plan i~układ protokołu przygotowano z~pomocą Codex.}
 \section{Strategia testów}
+Próby wymagają oddzielnych sesji autora, rozmówcy i~osoby spoza rozmowy oraz kont moderatora i~administratora. Operacje usuwania zaplanowano na kopii bazy demonstracyjnej.
 
-Każdy scenariusz zostanie powiązany z~wymaganiami WF lub WN z~rozdziału drugiego. Opis testu obejmie warunki początkowe, dane wejściowe, przebieg oraz porównanie wyniku oczekiwanego z~uzyskanym. Dla operacji wymagających uprawnień przewidziano również próby wykonania tych samych czynności z~konta bez odpowiedniej rangi.
-
-\Needspace{17\baselineskip}
 \section{Scenariusze weryfikacyjne}
+Te same treści są dostępne w~różnym zakresie zależnie od roli uczestnika (tabela~\ref{tab:operacje}). Przed usunięciem konta należy wybrać niezależny wpis kontrolny innej osoby.
+\begin{table}[H]
+\centering
+\caption{Próby funkcjonalne z~udziałem kilku kont}\label{tab:operacje}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{6cm}>{\raggedright\arraybackslash}p{6cm}@{}}
+\toprule
+ID & Przebieg & Oczekiwany efekt \\
+\midrule
+WF01, WF11 & Rejestracja, ponowne użycie loginu, zmiana hasła po podaniu błędnego i~poprawnego hasła. & Jedno konto. Zmiana wyłącznie po poprawnej weryfikacji. Możliwość logowania nowym hasłem. \\
+WF02, WF08, WF09 & Zmiana opisu, obserwowanie autora, wyszukanie wpisu po frazie, tagu i~loginie. Dodanie komentarza, reakcja, jej wycofanie, edycja i~usunięcie wpisu. & Aktualny opis i~lista obserwowanych, właściwy profil i~wpis, zgodność treści, liczników i~widoku po usunięciu. \\
+WF03, WF12 & Wysłanie wiadomości przy zamkniętym wątku odbiorcy i~otwarcie historii z~trzech kont. & Zmiana licznika po odczycie. Historia dostępna tylko dla rozmówców. \\
+WF04, WF05 & Dodanie, edycja, zamknięcie, ponowne otwarcie i~usunięcie prośby. & Deweloper widzi otwarte zadanie i~może napisać do autora. \\
+WF06, WF07 & Złożenie dwóch wniosków, akceptacja jednego i~odrzucenie drugiego. & Stan oczekiwania do chwili decyzji. Zmiana rangi tylko po akceptacji. \\
+WF13, WF14 & Publikacja i~wysłanie obrazu, pliku oraz kodu z~wcięciem. Próba pobrania pliku spoza rozmowy. & Zachowane wcięcia i~oznaczenie języka. Plik prywatny dostępny tylko dla uczestników. \\
+WF15, WF10 & Blokada, próba logowania, odblokowanie, usunięcie wpisu i~konta. Kontrola hierarchii rang. & Zachowanie treści przy blokadzie. Po usunięciu konta znika jego aktywność, a~wpis kontrolny pozostaje. \\
+\bottomrule
+\end{tabular}
+\sourcetab{plan na podstawie wymagań funkcjonalnych, opracowany z~pomocą Codex}
+\end{table}
+\clearpage
+Przy ocenie zabezpieczeń trzeba rozróżnić zachowanie interfejsu i~działanie serwera. Dostępność przycisku można sprawdzić w~przeglądarce, natomiast potwierdzenie wycofania transakcji wymaga porównania stanu bazy przed próbą i~po niej. Z~tego względu w~drugiej grupie prób określono również miejsce obserwacji (tabela~\ref{tab:kontrola}).\footnote{Przegląd kodu pozwala ustalić, czy przewidziano wycofanie zmian. Potwierdzenie skutku tej operacji wymaga odtworzenia błędu podczas próby.}
 
-W~zależności od ostatecznej implementacji przewidziano weryfikację następujących obszarów:
+\begin{table}[H]
+\centering
+\caption{Kontrola operacji serwera i~zachowania interfejsu}\label{tab:kontrola}\label{iletab}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{6cm}>{\raggedright\arraybackslash}p{6cm}@{}}
+\toprule
+ID & Sposób sprawdzenia & Kryterium oceny \\
+\midrule
+WN01, WN05 & Test zapisu prośby przez autora i~inne konto oraz obsługi brakującego i~błędnego tokenu. & Zmiana rekordu wymaga jednocześnie uprawnień autora i~poprawnego tokenu sesji. \\
+WN02, WN06 & Przegląd obsługi rejestracji, danych sesji i~zapytań SQL. & W~bazie znajduje się skrót hasła. Sesja nie zawiera hasła ani skrótu. Wartości użytkownika są parametrami zapytań. \\
+WN03 & Symulacja błędu aktualizacji konta po usunięciu wniosku w~wydzielonym teście. & Po wycofaniu transakcji wniosek pozostaje w~bazie, a~ranga jest niezmieniona. \\
+WN04 & Próba zapisu prośby nieistniejącego autora w~bazie testowej. & Klucz obcy uniemożliwia zapis. \\
+WN07 & Zmiana rangi przy otwartej sesji wnioskodawcy. & Aktualne uprawnienia przy następnym żądaniu. \\
+WN08 & Pobranie historii zawierającej 51 wiadomości w~dwóch porcjach. & Najwyżej 50 wiadomości w~odpowiedzi. \\
+WJ01, WJ03 & Wysłanie opisu bez tytułu, poprawienie formularza i~zamknięcie zadania. & Zachowany opis, wskazanie tytułu, a~po zamknięciu widoczny stan i~opcja ponownego otwarcia. \\
+WJ02, WJ06 & Przejście klawiszem Tab przez widoki o~szerokości 360 i~1280 pikseli. & Widoczne zaznaczenie aktywnego elementu bez przewijania całej strony w~poziomie. \\
+WJ04, WJ05 & Odebranie wiadomości podczas pisania oraz czytania starszych wypowiedzi. & Zachowane tekst roboczy i~miejsce czytania. \\
+WJ07, WJ08 & Edycja tematu ze zlecenia i~naciśnięcie Enter w~polu kodu. & Możliwość zmiany treści i~dodania wiersza bez wysłania wiadomości. \\
+\bottomrule
+\end{tabular}
+\sourcetab{plan na podstawie wymagań niefunkcjonalnych i~jakościowych, opracowany z~pomocą Codex}
+\end{table}
 
+Przewijanie długiego wiersza wewnątrz bloku kodu jest dopuszczalne w~próbie WJ02. Kryterium dotyczy przesuwania całej strony wraz z~menu i~treścią postów.
+\clearpage
+\section{Dokumentowanie przebiegu i~wyników testów}
+Każdej próbie odpowiada osobny zapis w~protokole. Identyfikator wymagania wraz z~numerem powtórzenia pozwala odróżnić pierwszą obserwację od sprawdzenia wykonanego po poprawce. Dla każdej próby przewidziano następujące informacje:
 \begin{itemize}
-    \item rejestracja i~logowanie użytkownika z~wykorzystaniem poprawnych oraz błędnych danych,
-    \item publikowanie i~modyfikowanie treści oraz dostęp do funkcji społecznościowych,
-    \item przesyłanie wiadomości pomiędzy użytkownikami,
-    \item tworzenie, edytowanie i~przeglądanie ogłoszeń dotyczących zleceń programistycznych,
-    \item składanie i~rozpatrywanie zgłoszeń o~przyznanie rangi dewelopera,
-    \item kontrola uprawnień podczas wykonywania operacji przez użytkowników pełniących różne role,
-    \item walidacja danych wejściowych i~sprawdzenie spójności danych zapisywanych w~relacyjnej bazie danych.
+\item data, oznaczenie wersji aplikacji i~konfiguracja środowiska,
+\item rola uczestnika, stan początkowy i~dane wejściowe,
+\item wykonane czynności i~oczekiwany stan końcowy,
+\item rzeczywisty przebieg, dowód i~ocena zgodności,
+\item opis ewentualnej poprawki i~odwołanie do powtórzenia próby.
 \end{itemize}
 
-% Po ustaleniu ostatecznych wymagań opracować szczegółowe scenariusze,
-% podać środowisko, dane wejściowe i oczekiwane wyniki.
-% W razie potrzeby wyniki pomiarów i pełne dane testowe umieścić w załączniku.
+Status „spełnione” wymaga sprawdzenia wszystkich warunków danego wymagania. W~razie odstępstwa należy wskazać konkretny krok oraz różnicę między stanem oczekiwanym i~zastanym. Próby niewykonane oraz częściowe należy wykazać oddzielnie. W~przypadku rozbieżności między interfejsem a~bazą danych potrzebne są zapisy z~obu miejsc.
 
-\section{Wyniki testów}
-
-% Uzupełnić po przeprowadzeniu testów:
-% zestawić wyniki rzeczywiste z oczekiwanymi i zidentyfikować odstępstwa.
-% Przedstawić przykłady rzeczywistego działania aplikacji z komentarzem
-% oraz omówić uzyskane rezultaty. Nie podawać fikcyjnych wyników.
+% AUTOR: Opisz samodzielnie wyniki, odstępstwa i ocenę wymagań.
 
 \section{Ograniczenia i~możliwości rozwoju}
+Zakres planu obejmuje pojedyncze operacje i~współpracę kilku kont. Próba pobrania 51 wiadomości sprawdza podział historii na porcje. Ocena czasu odpowiedzi przy wielu równoległych rozmowach wymagałaby dodatkowo określenia liczby aktywnych klientów, czasu trwania pomiaru i~częstotliwości żądań.
 
-% Uzupełnić po zakończeniu implementacji i testów:
-% wskazać mocne i słabe strony rozwiązania, trudności napotkane w trakcie
-% realizacji projektu oraz uzasadnione kierunki dalszego rozwoju.
+Kolejnym przedmiotem badań może być wpływ rozmiaru załączników na czas wykonywania i~odtwarzania kopii bazy. W~tym celu można przygotować zbiory o~tej samej liczbie postów i~różnej łącznej wielkości plików. Po odtworzeniu każdej kopii należałoby również sprawdzić dostęp do plików z~kont uczestników rozmowy.
+
+% AUTOR: Opisz zaobserwowane ograniczenia, konkretną trudność i własną decyzję projektową.

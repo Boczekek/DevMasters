@@ -1,330 +1,120 @@
-\documentclass[12pt, a4paper, twoside]{report}
-
-% --- Pakiety podstawowe ---
-% --- Czcionka zgodna z wymogami INiT ---
-% Do wersji końcowej zalecany XeLaTeX lub LuaLaTeX z zainstalowaną
-% czcionką Times New Roman. pdfLaTeX zachowano dla dotychczasowego środowiska.
+% DevMasters: pdfLaTeX w Dockerze lub XeLaTeX do wydruku.
+\documentclass[a4paper,oneside,12pt]{report}
 \usepackage{iftex}
 \ifPDFTeX
-    \usepackage[utf8]{inputenc}
-    \usepackage[T1]{fontenc}
-    \usepackage{mathptmx}
-    \PackageWarningNoLine{DevMasters}{pdfLaTeX uses a Times-compatible font; use XeLaTeX with Times New Roman for the final document}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{mathptmx}
+  \usepackage{courier}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+  \PackageWarningNoLine{DevMasters}{Times-compatible preview. Use XeLaTeX with Times New Roman for submission}
 \else
-    \usepackage{fontspec}
-    \IfFontExistsTF{Times New Roman}
-        {\setmainfont{Times New Roman}\setsansfont{Times New Roman}}
-        {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Termes}%
-         \PackageWarningNoLine{DevMasters}{Times New Roman unavailable; using TeX Gyre Termes for preview}}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \ifdefined\WersjaKoncowa
+    \PackageError{DevMasters}{Times New Roman is required}{Install the font and rerun XeLaTeX}
+  \fi
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}
+  \PackageWarningNoLine{DevMasters}{Install Times New Roman for the final copy}}
 \fi
 \usepackage[polish]{babel}
-\usepackage{indentfirst, geometry, setspace, graphicx, xcolor, float}
-\usepackage{etoolbox}
-\usepackage{needspace}
-% Nie rozciągaj pionowych odstępów, gdy nagłówek przechodzi na nową stronę.
+\addto\captionspolish{\renewcommand{\listtablename}{Wykaz tabel}\renewcommand{\listfigurename}{Wykaz rysunków}}
+\usepackage[left=30mm,right=20mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{setspace,indentfirst,titlesec,needspace,enumitem,tocloft}
+\usepackage{array,booktabs,caption,float,graphicx,tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes}
+\usepackage[backend=biber,style=authoryear,sorting=nyt,sortcites,giveninits,maxcitenames=2,maxbibnames=99,uniquename=init]{biblatex}
+\addbibresource{Bibliografia.bib}
+\addbibresource{Netografia.bib}
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
+\DeclareNameAlias{sortname}{family-given}
+\DeclareFieldFormat[article,inproceedings]{title}{#1}
+\DeclareFieldFormat[online]{title}{\mkbibemph{#1}}
+\usepackage[hidelinks,unicode,pdftitle={Portal społecznościowy dla programistów}]{hyperref}
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\normalfont\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+\pagestyle{plain}
+\onehalfspacing
 \raggedbottom
-\clubpenalty=10000
+\setlength{\parindent}{7.5mm}
+\setlength{\emergencystretch}{2em}
 \widowpenalty=10000
-\displaywidowpenalty=10000
-\geometry{inner=3cm, outer=2.5cm, tmargin=2.5cm, bmargin=2.5cm}
-\setlength{\parindent}{0.75cm}
-\setlength{\parskip}{0pt}
-\usepackage{chngcntr}
-
-% --- POPRAWKA 1: Globalna interlinia ---
-\onehalfspacing 
-
-% --- Kontrola odstępów w listach ---
-\usepackage{enumitem}
-\setlist{nosep, itemsep=0pt, parsep=0pt, topsep=0pt}
-
-% Utrzymuj punkty listy razem, również gdy punkt zajmuje kilka wierszy.
-\setlist[itemize]{beginpenalty=10000,midpenalty=10000,before={\interlinepenalty=10000\relax}}
-
-% --- Rysunki UML i TikZ ---
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, shapes}
-% --- Ścieżka do rysunków ---
-\usepackage{graphicx}
-\graphicspath{ {./rysunki/} } 
-
-% --- Formatowanie nagłówków ---
-\usepackage{titlesec}
-\titleformat{\chapter}[hang]{\normalfont\fontsize{16}{20}\selectfont\bfseries}{\thechapter.}{0.5em}{}
-\titleformat{name=\chapter,numberless}[hang]{\normalfont\fontsize{16}{20}\selectfont\bfseries}{}{0pt}{}
-\titleformat{\section}[hang]{\normalfont\fontsize{14}{18}\selectfont\bfseries}{\thesection.}{0.5em}{}
-\titleformat{\subsection}[hang]{\normalfont\fontsize{14}{18}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
-
-% --- Odstępy przed i po nagłówkach oraz wcięcie pierwszego akapitu ---
-
-\titlespacing{\chapter}{0pt}{12pt}{12pt}      % Rozdział: 12pt przed i po
-\titlespacing{\section}{0pt}{6pt}{6pt}       % Sekcja: 6pt przed i po
-\titlespacing{\subsection}{0pt}{6pt}{6pt}    % Podsekcja: 6pt przed i po
-
-% Zostaw miejsce na nagłówek i początek tekstu bez blokowania całej sekcji.
-\AddToHook{cmd/section/before}{\Needspace{5\baselineskip}}
-\AddToHook{cmd/subsection/before}{\Needspace{5\baselineskip}}
-
-% --- Formatowanie tytułów spisów (LOF, LOT, LOL) ---
-\usepackage{tocloft}
-\renewcommand{\cfttoctitlefont}{\normalfont\fontsize{16}{20}\selectfont\bfseries}
-\renewcommand{\cftloftitlefont}{\normalfont\fontsize{16}{20}\selectfont\bfseries}
-\renewcommand{\cftlottitlefont}{\normalfont\fontsize{16}{20}\selectfont\bfseries}
-\renewcommand{\cftaftertoctitle}{\hfill}
-\renewcommand{\cftafterloftitle}{\hfill}
-\renewcommand{\cftafterlottitle}{\hfill}
-% Usunięcie nadmiernego odstępu przed spisem treści
-\cftsetindents{chapter}{0em}{1.15em}
-\setlength{\cftchapnumwidth}{1em}
+\clubpenalty=10000
+\setlist{nosep}
+\setlist[itemize]{midpenalty=10000,beginpenalty=10000}
+\newcommand{\tytul}{\normalfont\bfseries\fontsize{16}{20}\selectfont}
+\newcommand{\podtytul}{\normalfont\bfseries\fontsize{14}{18}\selectfont}
+\titleformat{\chapter}{\tytul}{\thechapter.}{.5em}{}
+\titleformat{\section}{\podtytul}{\thesection.}{.5em}{}
+\titleformat{\subsection}{\podtytul}{\thesubsection.}{.5em}{}
+\titlespacing{\chapter}{0pt}{12pt}{12pt}
+\titlespacing{\section}{0pt}{6pt}{6pt}
+\titlespacing{\subsection}{0pt}{6pt}{6pt}
+\renewcommand{\cfttoctitlefont}{\tytul}
+\renewcommand{\cftlottitlefont}{\tytul}
+\renewcommand{\cftloftitlefont}{\tytul}
 \setlength{\cftbeforetoctitleskip}{12pt}
 \setlength{\cftaftertoctitleskip}{12pt}
-% Odstępy przed i po tytułach spisów rysunków i tabel
 \setlength{\cftbeforeloftitleskip}{12pt}
 \setlength{\cftafterloftitleskip}{12pt}
 \setlength{\cftbeforelottitleskip}{12pt}
 \setlength{\cftafterlottitleskip}{12pt}
-
-% --- Konfiguracja podpisów ---
-\usepackage{caption}
-\addto\captionspolish{\renewcommand{\figurename}{Rysunek}\renewcommand{\tablename}{Tabela}}
-\DeclareCaptionFont{initcaption}{\fontsize{11pt}{13pt}\selectfont}
-% Tabele: Tytuł nad tabelą, format "Tabela 1" <enter> "Tytuł" (bez kropki)
-\captionsetup[table]{
-    labelsep=newline,
-    justification=raggedright,
-    singlelinecheck=false,
-    font={normalfont,initcaption},
-    labelfont={normalfont,initcaption},
-    skip=6pt
-}
-% Rysunki: format "Rysunek X. Tytuł" (bez pochylenia etykiety)
-\captionsetup[figure]{
-    labelsep=period,
-    justification=raggedright,
-    singlelinecheck=false,
-    font={normalfont,initcaption},
-    skip=6pt
-}
-
-% --- Makra dla źródeł (pochylone) ---
-\newcommand{\sourcefig}[1]{%
-    \vspace{-6pt}
-    \begin{flushright}
-    {\fontsize{10pt}{12pt}\selectfont\itshape Źródło: #1}
-    \end{flushright}
-}
-\newcommand{\sourcetab}[1]{%
-    \vspace{-6pt}
-    \begin{flushright}
-    {\fontsize{10pt}{12pt}\selectfont\itshape Źródło: #1}
-    \end{flushright}
-}
-
-% --- Numeracja i odstępy obiektów ---
+\setlength{\cftbeforechapskip}{3pt}
 \counterwithout{table}{chapter}
 \counterwithout{figure}{chapter}
-\setlength{\intextsep}{12pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
-\setlength{\floatsep}{12pt plus 2pt minus 2pt}
-
-% --- Globalna czcionka w tabelach (10 pkt) ---
-\AtBeginEnvironment{tabular}{\setstretch{1}\fontsize{10pt}{12pt}\selectfont}
-\AtBeginEnvironment{tabularx}{\setstretch{1}\fontsize{10pt}{12pt}\selectfont}
-\AtBeginEnvironment{longtable}{\setstretch{1}\fontsize{10pt}{12pt}\selectfont}
-
-% --- Bibliografia ---
-\usepackage[
-    backend=biber,
-    style=authoryear,
-    sorting=nyt,
-    sortcites=true,
-    giveninits=true,
-    maxcitenames=2,
-    mincitenames=1,
-    maxbibnames=99,
-    uniquename=init,
-    urldate=short
-]{biblatex}
-% W spisie literatury: nazwisko, inicjał; w odsyłaczach: nazwisko i rok.
-\DeclareNameAlias{sortname}{family-given}
-\DeclareFieldFormat[article,inproceedings]{title}{#1}
-\DeclareFieldFormat[online]{title}{\mkbibemph{#1}}
-\addbibresource{Bibliografia.bib}
-\addbibresource{Netografia.bib}
-\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
-
-% --- Listingi ---
-\usepackage{booktabs, listings}
-\addto\captionspolish{\renewcommand{\lstlistingname}{Listing}}
-% Usunięcie numeracji rozdziałowej dla listingów
-\AtBeginDocument{\counterwithout{lstlisting}{chapter}}
-% Konfiguracja podpisów listingów - 11pt
-\captionsetup[lstlisting]{
-    labelsep=period,
-    justification=raggedright,
-    singlelinecheck=false,
-    font={normalfont,initcaption},
-    labelfont={normalfont,initcaption},
-    skip=6pt
-}
-% Nazwa spisu listingów
-\renewcommand{\lstlistlistingname}{Spis listingów}
-% Formatowanie nagłówka spisu listingów
-\makeatletter
-\renewcommand\lstlistoflistings{%
-    \cleardoublepage
-    \chapter*{\lstlistlistingname}%
-    \addcontentsline{toc}{chapter}{\lstlistlistingname}%
-    \@starttoc{lol}%
-}
-\makeatother
-
-% --- Listingi ---
-\lstset{
-    backgroundcolor=\color{gray!10}, 
-    % Czcionka i interlinia zgodne z dokumentacją; bez ściskania znaków.
-    basicstyle=\small\rmfamily\setstretch{1}, 
-    columns=fullflexible,
-    keepspaces=true, 
-    breaklines=true, 
-    tabsize=4,               % Standardowa szerokość tabulacji
-    numbers=left, 
-    numberstyle=\tiny\color{gray},
-    keywordstyle=\color{blue}\bfseries, 
-    commentstyle=\color{green!50!black},
-    stringstyle=\color{orange},
-    inputencoding=utf8, 
-    extendedchars=true,
-    literate={ą}{{\k{a}}}1 {ć}{{\'c}}1 {ę}{{\k{e}}}1 {ł}{{\l{}}}1 {ń}{{\'n}}1 {ó}{{\'o}}1 {ś}{{\'s}}1 {ź}{{\'z}}1 {ż}{{\.z}}1
-}
-
-% --- Spis treści (TOC) ---
-\usepackage{tocloft}
-\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftchappagefont}{\normalfont}
-\renewcommand{\cftchapfont}{\normalfont}
-\setlength{\cftbeforechapskip}{0pt}
-
-% --- Kropki po numerach w spisie treści ---
-\renewcommand{\cftchapaftersnum}{.} 
-\renewcommand{\cftsecaftersnum}{.}  
-\renewcommand{\cftsubsecaftersnum}{.}
-
-% ---  Ustawienie odstępu, aby numer z kropką nie nachodził na tekst ---
-\addtolength{\cftchapnumwidth}{0pt}
-\addtolength{\cftsecnumwidth}{0pt}
-\addtolength{\cftsubsecnumwidth}{0pt}
-
-% --- Formatowanie spisu rysunków (LOF) ---
-% Aby wyglądał: "Rysunek 1. Topologia sieci przedsiębiorstwa, opracowanie własne ................................... 23"
-\renewcommand{\cftfigpresnum}{Rysunek }
-\renewcommand{\cftfigaftersnum}{.\ \normalfont}
-\setlength{\cftfignumwidth}{4.5em}
-\renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftfigpagefont}{\normalfont}
-
-% --- Formatowanie spisu tabel (LOT) ---
-\renewcommand{\cfttabpresnum}{Tabela }
-\renewcommand{\cfttabaftersnum}{\ }
-\setlength{\cfttabnumwidth}{4.5em}
-\renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cfttabpagefont}{\normalfont}
-
-% --- Formatowanie spisu listingów (LOL) ---
-\makeatletter
-\renewcommand*\l@lstlisting{\@dottedtocline{1}{0em}{6.5em}}
-\makeatother
-\renewcommand{\lstlistingname}{Listing}
-% Prefix i suffix dla numeru listingu
-\let\oldlstlistoflistings\lstlistoflistings
-\renewcommand{\lstlistoflistings}{%
-  \begingroup
-  \let\oldnumberline\numberline
-  \renewcommand{\numberline}[1]{Listing ##1. }%
-  \oldlstlistoflistings
-  \endgroup
-}
-
-% --- Linki ---
-\usepackage{hyperref}
-\hypersetup{hidelinks}
-
-% =================================================================
-
-% --- Numeracja stron na dole, na środku ---
-\usepackage{fancyhdr}
-\fancypagestyle{plain}{%
-    \fancyhf{}%
-    \fancyfoot[C]{\fontsize{10pt}{12pt}\selectfont\thepage}%
-    \renewcommand{\headrulewidth}{0pt}%
-    \renewcommand{\footrulewidth}{0pt}%
-}
-\pagestyle{plain}
-
+\graphicspath{{rysunki/}}
+\addto\captionspolish{\renewcommand{\figurename}{Rysunek}\renewcommand{\tablename}{Tabela}}
+\DeclareCaptionFont{opis}{\fontsize{11}{13}\selectfont}
+\captionsetup{font=opis,singlelinecheck=false,justification=raggedright}
+\captionsetup[table]{position=above,labelsep=space}
+\captionsetup[figure]{position=below,labelsep=period}
+\setlength{\intextsep}{10pt}
+\AtBeginEnvironment{tabular}{\singlespacing\footnotesize}
+\newcommand{\sourcefig}[1]{\par\begingroup\raggedleft\singlespacing\footnotesize\itshape Źródło: #1\par\endgroup}
+\let\sourcetab\sourcefig
+\newcommand{\ilustracja}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=#1\linewidth]{#2.png}
+  \caption{#3}\label{fig:#2}\sourcefig{#4}\end{figure}}
+\newcommand{\widok}[3][1]{\ilustracja{#1}{#2}{#3}{zrzut ekranu aplikacji DevMasters, dane demonstracyjne}}
+\newcommand{\kadr}[3]{\ilustracja{1}{#1}{#2}{kod aplikacji DevMasters, plik \texttt{#3}}}
+\newcounter{liczniklit}
+\AtEveryBibitem{\stepcounter{liczniklit}\clearlist{language}\ifentrytype{online}{}{\clearfield{url}}}
+\newcommand{\bezNumeru}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\autorPracy}{[imię i nazwisko]}
+\newcommand{\album}{[numer]}
+\newcommand{\urodzenie}{[rok]}
+\newcommand{\promotor}{[promotor]}
+\newcommand{\podKierunkiem}{[promotor w dopełniaczu]}
+\InputIfFileExists{dane-lokalne.tex}{}{}
 \begin{document}
-
-% ============================================================================
-% 1.                            Strona tytułowa
-% ============================================================================
 \input{Stronatytulowa}
-% ============================================================================
-
-% 2. Abstrakt
-\newpage
-\pagestyle{plain}
+% Strona 2 jest liczona, bez folio i bez treści.
+\thispagestyle{empty}\null\clearpage
 \input{Abstrakt}
 \clearpage
-
-% 3. Spis treści
-\newpage
-% POPRAWKA 3: Usunięto zbędne środowisko \begin{spacing}
-\tableofcontents
-\clearpage
-
-% 4. Treść merytoryczna
+{\setstretch{1.25}\tableofcontents\clearpage}
 \input{Wstep}
 \input{Rozdzial1}
 \input{Rozdzial2}
 \input{Rozdzial3}
+\makeatletter\edef\@currentlabel{\thefigure}\label{ilefig}\makeatother
 \input{Rozdzial4}
 \input{Rozdzial5}
 \input{Podsumowanie}
-
-% 5. Bibliografia
-\clearpage
-\phantomsection
-\printbibliography[title={Bibliografia}, nottype=online, heading=bibintoc]
-
-\clearpage
-\phantomsection
 \begingroup
-\raggedright
-\printbibliography[title={Netografia}, type=online, heading=bibintoc]
+\setlength{\bibitemsep}{1pt}
+\setcounter{biburllcpenalty}{700}
+\renewcommand{\bibfont}{\normalfont\singlespacing}
+\printbibliography[nottype=online,heading=bibintoc,title=Bibliografia]
+\printbibliography[type=online,heading=bibintoc,title=Netografia]
+\addtocounter{liczniklit}{-1}\refstepcounter{liczniklit}\label{liczbalit}
 \endgroup
-
-% 6. Spis rysunków (jeżeli występują numerowane rysunki)
-\ifnum\value{figure}>0\relax
-    \clearpage
-    \phantomsection
-    \addcontentsline{toc}{chapter}{\listfigurename}
-    \listoffigures
-\fi
-
-% 7. Spis tabel (jeżeli występują numerowane tabele)
-\ifnum\value{table}>0\relax
-    \clearpage
-    \phantomsection
-    \addcontentsline{toc}{chapter}{\listtablename}
-    \listoftables
-\fi
-
-% 8. Spis listingów (jeżeli występują numerowane listingi)
-\ifnum\value{lstlisting}>0\relax
-    \lstlistoflistings
-\fi
-
-% 9. Oświadczenie
-\chapter*{Oświadczenie}
-\addcontentsline{toc}{chapter}{Oświadczenie}
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+\par\medskip
+\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
 \input{Oswiadczenie}
 \end{document}

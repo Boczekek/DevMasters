@@ -1,76 +1,59 @@
 \chapter{Cel i~zakres pracy}
-W~niniejszym rozdziale przedstawiono główne założenia projektowanego portalu społecznościowego. Określono cel główny i~cele szczegółowe, uzasadniono wybór tematu, sformułowano pytania badawcze oraz wyznaczono zakres pracy.
+W~dyskusji o~programowaniu odpowiedź przydatna dla wielu osób może prowadzić do współpracy nad konkretnym zadaniem. Projekt DevMasters dotyczy przejścia od publicznego pytania do ustaleń między jego autorem a~osobą gotową pomóc.\footnote{Przy porządkowaniu celów, pytań i~zakresu pracy oraz redakcji tekstu wykorzystano ChatGPT i~Codex.}
 
 \section{Cel pracy}
-Celem pracy jest zaprojektowanie, implementacja oraz weryfikacja działania aplikacji internetowej w~formie portalu społecznościowego przeznaczonego dla osób zainteresowanych programowaniem. Problem inżynierski polega na opracowaniu spójnego systemu, który w~ramach jednej aplikacji połączy funkcje społecznościowe z~rozwiązaniami wspierającymi wymianę wiedzy, współpracę przy realizacji projektów oraz rozwiązywanie problemów programistycznych. Projektowany portal będzie miał charakter branżowy, edukacyjny, społecznościowy i~rozrywkowy.
+Celem pracy jest opracowanie i~weryfikacja aplikacji internetowej, która umożliwi programistom wymianę wiedzy oraz nawiązywanie współpracy. Głównym problemem projektowym jest ustalenie, jak powiązać treści o~różnym przeznaczeniu i~zapewnić każdemu uczestnikowi dostęp do właściwych informacji.
 
-Realizacja założonego celu obejmuje opracowanie funkcjonalności umożliwiających tworzenie i~publikowanie postów, komunikację za pomocą wbudowanego komunikatora oraz zamieszczanie ogłoszeń dotyczących zleceń związanych z~tworzeniem, modyfikowaniem i~naprawianiem kodu źródłowego. Przewidziano również system ról i~uprawnień, wraz z~mechanizmem rozpatrywania zgłoszeń osób ubiegających się o~uzyskanie rangi dewelopera. Pozwoli on różnicować dostęp do funkcjonalności portalu na podstawie przydzielonych uprawnień.
+Autor powinien móc zamknąć prośbę o~pomoc bez usuwania publicznej dyskusji ani prywatnych wiadomości. Deweloper potrzebuje aktualnej listy otwartych zadań, a~czytelnik tablicy może być zainteresowany samym rozwiązaniem problemu. Te trzy perspektywy wyznaczają podział funkcji portalu.
 
-Istotnym elementem pracy jest zaprojektowanie i~implementacja relacyjnej bazy danych oraz zapewnienie spójności i~bezpieczeństwa przetwarzanych informacji. Szczególną uwagę poświęcono również projektowi interfejsu użytkownika. Końcowym rezultatem będzie funkcjonalna aplikacja internetowa, której działanie zostanie zweryfikowane poprzez testy zgodności z~przyjętymi wymaganiami.
-
-\Needspace{29\baselineskip}
 \section{Cele szczegółowe}
-
-Przyjęto następujące cele szczegółowe:
-
+Realizacja celu głównego wymaga ustalenia, jakie czynności użytkownicy wykonują wspólnie, a~które pozostają w~gestii jednej osoby. Na tej podstawie wyznaczono następujące cele szczegółowe:
 \begin{itemize}
-    \item analiza sposobów wymiany wiedzy i~organizacji współpracy w~serwisach dla programistów,
-    \item określenie wymagań funkcjonalnych i~niefunkcjonalnych oraz kryteriów ich weryfikacji,
-    \item wybór technologii aplikacji i~systemu zarządzania relacyjną bazą danych wraz z~uzasadnieniem decyzji,
-    \item opracowanie architektury aplikacji oraz diagramów zależności między jej modułami,
-    \item opracowanie modelu logicznego i~fizycznego bazy danych oraz diagramu encji i~związków (ang. \textit{Entity-Relationship Diagram}, ERD),
-    \item zaprojektowanie interfejsu użytkownika z~uwzględnieniem dostępnych ról,
-    \item implementacja mechanizmów rejestracji, logowania i~zarządzania kontem,
-    \item implementacja funkcji publikowania postów, reagowania na treści i~przesyłania wiadomości,
-    \item opracowanie modułu publikowania i~przeglądania zleceń programistycznych,
-    \item implementacja systemu uprawnień i~obsługi zgłoszeń o~przyznanie rangi dewelopera,
-    \item integracja modułów z~bazą danych oraz wdrożenie mechanizmów autoryzacji, walidacji danych i~ochrony kont,
-    \item określenie wymagań sprzętowych i~programowych oraz opracowanie instrukcji instalacji, konfiguracji i~obsługi portalu,
-    \item przygotowanie scenariuszy, przeprowadzenie testów i~ocena zgodności działania aplikacji z~przyjętymi wymaganiami.
+\item analiza sposobów wymiany wiedzy w~serwisach dla programistów,
+\item określenie wymagań i~kryteriów ich weryfikacji,
+\item dobór technologii, zaprojektowanie architektury i~modelu relacyjnej bazy danych,
+\item opracowanie interfejsu dla komputerów i~urządzeń mobilnych,
+\item implementacja obsługi kont, ról i~wniosków o~rangę dewelopera,
+\item udostępnienie tablicy, komentarzy, reakcji i~obserwowania autorów,
+\item połączenie obsługi zleceń z~komunikatorem i~wymianą plików oraz kodu,
+\item zapewnienie kontroli dostępu do danych i~spójności operacji zapisu,
+\item opracowanie instrukcji instalacji i~użytkowania aplikacji,
+\item sprawdzenie zgodności działania portalu z~przyjętymi wymaganiami.
 \end{itemize}
 
+\clearpage
 \section{Uzasadnienie wyboru tematu}
+Osoba ucząca się programowania może znać składnię języka, a~mimo to mieć trudność z~ustaleniem, dlaczego poprawnie wykonany program zwraca błędny wynik. W~takiej sytuacji szczególnie przydatna bywa rozmowa z~kimś, kto potrafi wskazać pominięty przypadek albo zaproponować prostsze dane do sprawdzenia rozwiązania. Taki sposób uczenia się odpowiada koncepcji zdobywania wiedzy przez udział we wspólnej praktyce \parencite{wenger1998}.
 
-Wybór tematu pracy wynika ze znaczenia, jakie we współczesnym społeczeństwie odgrywają technologie internetowe w~zakresie komunikacji, wymiany informacji oraz budowania relacji między użytkownikami. Do istotnych elementów portali społecznościowych należą profile użytkowników oraz możliwość tworzenia i~przeglądania sieci kontaktów \parencite{boyd2007}. Z~kolei \textcite{kaplan2010} wskazują na różnorodność form mediów społecznościowych, w~tym rozwiązań umożliwiających tworzenie i~udostępnianie treści oraz współpracę.
+Istotną grupą potencjalnych odbiorców portalu są osoby dopiero rozważające naukę programowania. Według opublikowanej w~2025 roku analizy wyników badania PISA z~2022 roku zainteresowanie taką nauką zadeklarowało w~Polsce 53\% piętnastoletnich chłopców i~32\% piętnastoletnich dziewcząt \parencite[11]{IBE2025}.\footnote{Rok 2022 odnosi się do edycji badania, a~rok 2025 do publikacji analizy Instytutu Badań Edukacyjnych.} Dane te dotyczą deklaracji uczniów. W~projekcie uwzględniono możliwość zadawania pytań i~czytania dyskusji jeszcze przed uzyskaniem uprawnień do przeglądania cudzych zleceń.
 
-Możliwość zdobywania i~rozwijania wiedzy poprzez uczestnictwo w~społecznościach skupionych wokół wspólnych zainteresowań jest istotnym zagadnieniem związanym z~tematyką pracy. \textcite{wenger1998} wiąże uczenie się z~uczestnictwem we wspólnej praktyce i~wymianą doświadczeń. W~odniesieniu do programowania przykładem takiej współpracy jest rozwiązywanie problemów technicznych za pośrednictwem internetowych platform pytań i~odpowiedzi. Analiza serwisu Stack Overflow wskazuje na znaczenie zarówno rozwiązań technicznych, jak i~zaangażowania społeczności w~funkcjonowanie tego rodzaju serwisów \parencite{mamykina2011}.
+Z~punktu widzenia organizacji społeczności ważna jest możliwość powrotu do wpisów konkretnej osoby. Profile oraz widoczne powiązania między użytkownikami są charakterystycznymi elementami serwisów społecznościowych \parencite{boyd2007}. Tworzenie i~wymiana treści przez samych uczestników odgrywają z~kolei istotną rolę w~mediach społecznościowych \parencite{kaplan2010}. W~DevMasters te dwie cechy łączy możliwość obserwowania autorów, których wypowiedzi czytelnik uznał za przydatne.
 
-Motywacją do podjęcia tematu jest możliwość połączenia typowych funkcjonalności portali społecznościowych z~rozwiązaniami odpowiadającymi potrzebom osób zainteresowanych programowaniem. W~projektowanym portalu przewidziano publikowanie treści związanych z~informatyką, komunikację między użytkownikami oraz zamieszczanie ogłoszeń dotyczących zleceń programistycznych. Wykorzystanie tych funkcji w~jednej aplikacji ma wspierać zarówno nawiązywanie kontaktów, jak i~współpracę przy tworzeniu oprogramowania. Ocenę podobieństw i~różnic pomiędzy dostępnymi platformami przewidziano w~rozdziale dotyczącym analizy istniejących rozwiązań.
+W~badaniu współpracy w~serwisie GitHub opisano, jak programiści wykorzystują widoczne ślady aktywności innych osób do poznawania ich zainteresowań i~przebiegu prac \parencite{dabbish}. W~DevMasters podobną rolę pełni historia publicznych wpisów. Przed nawiązaniem kontaktu można sprawdzić, czy potencjalny rozmówca zajmował się wcześniej danym zagadnieniem. Sama liczba publikacji nie przesądza o~jego umiejętnościach.
 
-Wybór tematu związany jest również z~możliwością praktycznego wykorzystania wiedzy zdobytej podczas studiów informatycznych. Realizacja projektu obejmuje dobór technologii, projektowanie architektury aplikacji i~struktury relacyjnej bazy danych, implementację logiki systemu oraz weryfikację spełnienia przyjętych wymagań. Praca umożliwia zatem zastosowanie metod inżynierskich w~celu opracowania rozwiązania o~charakterze użytkowym.
+Wybór tematu daje również możliwość rozwiązania konkretnego problemu inżynierskiego. W~jednym systemie trzeba pogodzić publiczny dostęp do wiedzy z~ochroną prywatnej korespondencji. Przykładem jest obsługa tego samego rodzaju pliku udostępnianego raz w~poście, a~innym razem w~wiadomości.
 
-\Needspace{17\baselineskip}
+\clearpage
 \section{Pytania badawcze}
-
-W~celu ukierunkowania procesu analizy, projektowania i~weryfikacji systemu sformułowano następujące pytania badawcze:
-
+Ocena projektu obejmuje zarówno dobór rozwiązań, jak i~ich działanie w~gotowej aplikacji. Porównanie serwisów, analiza kodu i~próby funkcjonalne mają pozwolić odpowiedzieć na następujące pytania:
 \begin{itemize}
-    \item Jakie funkcjonalności istniejących portali internetowych mogą znaleźć zastosowanie w~projektowanym portalu społecznościowym dla programistów?
-    \item Jakie technologie i~rozwiązania architektoniczne umożliwią realizację przyjętych wymagań projektowych?
-    \item W~jaki sposób połączyć funkcjonalności społecznościowe z~mechanizmami wspierającymi współpracę programistów?
-    \item W~jaki sposób system ról i~uprawnień umożliwi kontrolowanie dostępu do poszczególnych funkcjonalności portalu?
-    \item Jakie mechanizmy bezpieczeństwa należy zastosować w~projektowanym systemie?
-    \item W~jakim stopniu zaimplementowana aplikacja spełnia wymagania funkcjonalne i~niefunkcjonalne określone na etapie projektowania?
+\item Które funkcje dostępnych serwisów odpowiadają potrzebom osób poszukujących pomocy w~programowaniu?
+\item Jakie technologie i~rozwiązania architektoniczne pozwalają zrealizować wymagania projektu?
+\item W~jaki sposób powiązać dyskusje na tablicy z~nawiązywaniem współpracy nad zadaniami programistycznymi?
+\item Kiedy o~dostępie do funkcji powinna decydować ranga konta, a~kiedy związek użytkownika z~konkretną treścią?
+\item Jakie mechanizmy chronią konta, prywatne wiadomości i~załączniki?
+\item W~jakim stopniu aplikacja spełnia wymagania funkcjonalne, niefunkcjonalne i~jakościowe?
 \end{itemize}
 
-Odpowiedzi na pytania zostaną opracowane na podstawie analizy porównawczej istniejących rozwiązań, uzasadnienia decyzji projektowych oraz wyników testów. Umożliwi to ocenę przyjętych rozwiązań i~wskazanie ograniczeń projektowanego systemu.
-
-\Needspace{30\baselineskip}
 \section{Zakres pracy}
-
-Zakres niniejszej pracy obejmuje zaprojektowanie, implementację oraz weryfikację działania aplikacji internetowej w~formie portalu społecznościowego skierowanego do osób zainteresowanych programowaniem i~tworzeniem oprogramowania. Opracowanie uwzględnia zagadnienia teoretyczne związane z~projektowaniem tego rodzaju systemów oraz praktyczne aspekty budowy aplikacji i~jej poszczególnych funkcjonalności. W~ramach realizacji pracy przewidziano następujące zagadnienia:
-
+Pierwsza wersja portalu DevMasters powstała w~ramach przedmiotu „Bazy danych”. Zakres pracy inżynierskiej obejmuje rozwój aplikacji i~ocenę jej działania w~środowisku lokalnym. W~pracy uwzględniono następujące zagadnienia:
 \begin{itemize}
-    \item analiza istniejących portali społecznościowych i~rozwiązań wykorzystywanych przez społeczność programistyczną,
-    \item określenie wymagań funkcjonalnych i~niefunkcjonalnych projektowanego systemu,
-    \item analiza i~uzasadnienie wyboru technologii oraz narzędzi niezbędnych do realizacji aplikacji,
-    \item opracowanie architektury systemu i~sposobu komunikacji pomiędzy jego poszczególnymi elementami,
-    \item zaprojektowanie i~omówienie struktury relacyjnej bazy danych oraz relacji pomiędzy przechowywanymi danymi,
-    \item przedstawienie implementacji mechanizmów obsługi kont użytkowników, publikowania treści oraz interakcji społecznościowych,
-    \item opis funkcjonalności umożliwiających komunikację pomiędzy użytkownikami oraz zamieszczanie ogłoszeń dotyczących zleceń programistycznych,
-    \item przedstawienie systemu ról i~uprawnień oraz zastosowanych mechanizmów bezpieczeństwa,
-    \item omówienie interfejsu użytkownika i~opracowanie instrukcji instalacji, konfiguracji oraz użytkowania aplikacji,
-    \item demonstracja działania systemu, przeprowadzenie testów, analiza wyników oraz wskazanie ograniczeń i~możliwości dalszego rozwoju aplikacji.
+\item porównanie obsługi tego samego problemu programistycznego w~wybranych serwisach i~w~DevMasters,
+\item projekt struktury danych, zależności między modułami i~reguł dostępu,
+\item opis implementacji na przykładach obsługi treści, kont i~zleceń,
+\item prezentacja interfejsu z~perspektywy uczestników współpracy i~moderacji,
+\item instalacja, konfiguracja i~obsługa portalu,
+\item weryfikacja przebiegu operacji w~przeglądarce i~w~bazie danych.
 \end{itemize}
 
-Przedstawiony zakres obejmuje najważniejsze etapy powstawania projektowanego rozwiązania, od analizy dostępnych platform i~określenia wymagań, przez zaprojektowanie i~implementację systemu, aż po weryfikację poprawności jego działania. W~pracy zostaną wykorzystane diagramy, schematy oraz przykłady działania aplikacji, uzupełnione fragmentami kodu źródłowego w~zakresie niezbędnym do przedstawienia istotnych rozwiązań technicznych.
+Ocena dotyczy czynności, które można odtworzyć na kontach demonstracyjnych. Ustalenie, czy korzystanie z~portalu przyspiesza naukę programowania, wymagałoby osobnego badania z~udziałem użytkowników.

@@ -1,17 +1,14 @@
 # DevMasters – praca inżynierska
 
-Aktualne źródła pracy znajdują się w tym katalogu. Skład jest niezależny od wcześniejszego szablonu. Użyj XeLaTeX i Biber z TeX Live lub MiKTeX. Na potrzeby ostatecznego składu zainstaluj Times New Roman. W razie braku tej czcionki podgląd korzysta z TeX Gyre Termes lub Liberation Serif.
+## Dotychczasowy sposób kompilacji w Docker Desktop
 
-Uruchom w katalogu zawierającym ten plik polecenie `latexmk -xelatex main.tex` lub wykonaj kolejno
+Rozpakuj cały katalog. Uruchom Docker Desktop z kontenerami Linux i kliknij dwukrotnie `start_w_Dockert.bat`. Skrypt montuje katalog z plikiem `main.tex` i wykonuje w obrazie `texlive/texlive` polecenie
 
 ```sh
-xelatex main.tex
-biber main
-xelatex main.tex
-xelatex main.tex
+latexmk -pdf -interaction=nonstopmode -file-line-error main.tex
 ```
 
-Jeśli pojawi się ostrzeżenie o zmianie odwołań, powtórz ostatnie polecenie. Wynik to `main.pdf`. Sprawdź spis treści, statystyki w abstrakcie oraz podziały stron po zmianie czcionki.
+Wynik znajdziesz obok skryptu jako `main.pdf`. Te same źródła działają z lokalnym pdfLaTeX, latexmk i Biber. Podgląd używa kroju zgodnego z Times. Przy zmianie silnika najlepiej zacząć w świeżo rozpakowanym folderze.
 
 ## Dane do kopii prywatnej
 

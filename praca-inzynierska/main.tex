@@ -1,5 +1,15 @@
-% DevMasters — samodzielny skład pracy według wymogów INiT, XeLaTeX + Biber.
+% DevMasters: pdfLaTeX w Dockerze lub XeLaTeX do wydruku.
 \documentclass[a4paper,oneside,12pt]{report}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{mathptmx}
+  \usepackage{courier}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+  \PackageWarningNoLine{DevMasters}{Times-compatible preview. Use XeLaTeX with Times New Roman for submission}
+\else
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
   \ifdefined\WersjaKoncowa
@@ -7,6 +17,7 @@
   \fi
   \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}
   \PackageWarningNoLine{DevMasters}{Install Times New Roman for the final copy}}
+\fi
 \usepackage[polish]{babel}
 \addto\captionspolish{\renewcommand{\listtablename}{Wykaz tabel}\renewcommand{\listfigurename}{Wykaz rysunków}}
 \usepackage[left=30mm,right=20mm,top=25mm,bottom=25mm]{geometry}
@@ -93,6 +104,7 @@
 \input{Podsumowanie}
 \begingroup
 \setlength{\bibitemsep}{1pt}
+\setcounter{biburllcpenalty}{700}
 \renewcommand{\bibfont}{\normalfont\singlespacing}
 \printbibliography[nottype=online,heading=bibintoc,title=Bibliografia]
 \printbibliography[type=online,heading=bibintoc,title=Netografia]

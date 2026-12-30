@@ -1,10 +1,10 @@
 \chapter{Instrukcja instalacji i~użytkowania}
 
-Do sprawdzenia współpracy kilku osób na jednym komputerze potrzebne są oddzielne profile przeglądarki. Karty otwarte w~tym samym profilu zwykle korzystają ze wspólnej sesji.\footnote{W~przygotowaniu instrukcji oraz prezentacji interfejsu wykorzystano ChatGPT i~Codex.}
+Do sprawdzenia współpracy kilku osób na jednym komputerze potrzebne są oddzielne profile przeglądarki. Karty otwarte w~tym samym profilu zwykle korzystają ze wspólnej sesji. Dlatego przed rozpoczęciem próby warto sprawdzić login widoczny w~każdym oknie.\footnote{W~przygotowaniu instrukcji oraz prezentacji interfejsu wykorzystano ChatGPT i~Codex.}
 
 \section{Wymagania sprzętowe i~programowe}
 
-Poniższa konfiguracja służy do lokalnej demonstracji. Podane wartości są orientacyjne i~nie stanowią zmierzonego minimum sprzętowego.
+Podczas lokalnej demonstracji jeden komputer pełni funkcję serwera i~jednocześnie obsługuje przeglądarkę z~kilkoma profilami. Do takiego zastosowania przyjęto poniższą konfigurację orientacyjną. Minimalnych wymagań sprzętowych nie wyznaczano doświadczalnie.
 
 \begin{itemize}
 \item procesor dwurdzeniowy o~częstotliwości taktowania około 2~GHz,
@@ -15,7 +15,7 @@ Poniższa konfiguracja służy do lokalnej demonstracji. Podane wartości są or
 
 Aplikacja wymaga PHP 8.1 lub nowszego, MySQLi z~mysqlnd, rozszerzenia Fileinfo oraz MariaDB. W~pakiecie XAMPP moduł oznaczony jako MySQL uruchamia MariaDB \parencite{xamppWin}.\footnote{Wersję działającego serwera można odczytać w~phpMyAdmin w~sekcji informacji o~serwerze lub za pomocą zapytania \texttt{SELECT VERSION()}.}
 
-Przeglądarka powinna obsługiwać JavaScript i~pliki cookie. Biblioteka jQuery jest dołączona do projektu.
+Przeglądarka powinna obsługiwać JavaScript i~pliki cookie. Biblioteka jQuery jest dołączona do projektu. Pliki cookie pozwalają utrzymać sesję po przejściu między zakładkami, a~skrypty odpowiadają między innymi za odświeżanie rozmowy.
 
 \clearpage
 \section{Instrukcja instalacji}
@@ -41,7 +41,7 @@ Przy przenoszeniu wcześniejszej wersji portalu należy zastąpić cały katalog
 \clearpage
 \section{Instrukcja użytkowania}
 
-Do przejścia od publikacji prośby do kontaktu z~jej autorem potrzebne są dwa konta. Zestaw demonstracyjny pozwala również sprawdzić czynności moderatora i~administratora (tabela~\ref{tab:konta}).
+Do przejścia od publikacji prośby do kontaktu z~jej autorem potrzebne są dwa konta. Zestaw demonstracyjny pozwala również sprawdzić czynności moderatora i~administratora (tabela~\ref{tab:konta}). Warto pozostawić otwarte oba okna, aby po każdej zmianie porównać widoki uczestników.
 
 \begin{table}[H]
 \centering
@@ -65,7 +65,7 @@ Hasło każdego nowo utworzonego konta demonstracyjnego jest takie samo jak jego
 
 \subsection{Utworzenie i~edycja konta}
 
-Własny profil można utworzyć bez importowania kont demonstracyjnych. W~tym celu należy rozpocząć od ekranu tablicy dostępnego dla gościa.
+Własny profil można utworzyć bez importowania kont demonstracyjnych. W~tym celu należy rozpocząć od ekranu tablicy dostępnego dla gościa. Jeśli w~menu widnieje login jednej z~osób testowych, przed rejestracją należy wylogować się z~jej konta.
 
 \begin{enumerate}
 \item Wybierz „Załóż konto”. Wpisz niepowtarzalny login o~długości od 3 do 30 znaków. Możesz użyć liter, cyfr, kropki, łącznika i~podkreślenia.
@@ -79,7 +79,7 @@ Aby zakończyć pracę na współdzielonym komputerze, wybierz „Wyloguj” w~n
 \clearpage
 \subsection{Publikowanie i~wyszukiwanie postów}
 
-Post pozwala omówić problem z~całą społecznością. Poniższe czynności opisują publikację nowego wpisu oraz odpowiedź z~drugiego konta.
+Post pozwala omówić problem z~całą społecznością. Poniższe czynności opisują publikację nowego wpisu oraz odpowiedź z~drugiego konta. W~przykładzie z~raportem sprzedaży warto podać oczekiwaną liczbę wierszy i~wynik otrzymany po wykonaniu zapytania.
 
 \begin{enumerate}
 \item Przejdź do zakładki „Tablica” i~wyczyść ewentualne wyszukiwanie. W~polu „Nad czym dziś pracujesz?” opisz problem. Treść może zawierać do 4000 znaków.
@@ -90,9 +90,11 @@ Post pozwala omówić problem z~całą społecznością. Poniższe czynności op
 \item Otwórz komentarze, wpisz odpowiedź o~długości do 1000 znaków i~wybierz „Dodaj”. W~celu usunięcia swojej odpowiedzi użyj przycisku przy komentarzu i~potwierdź decyzję.
 \end{enumerate}
 
+Po powrocie na konto autora otwórz komentarze pod postem i~odszukaj odpowiedź drugiej osoby. Jeśli wyszukanie wpisu po treści nie daje wyniku po edycji, użyj loginu autora lub jednego z~pozostawionych tagów.
+
 \subsection{Obserwowanie użytkowników}
 
-Zakładka „Społeczność” umożliwia odnalezienie osoby na podstawie loginu. Obserwowanie jest jednostronne i~nie wymaga zatwierdzenia przez właściciela profilu.
+Zakładka „Społeczność” umożliwia odnalezienie osoby na podstawie loginu. Obserwowanie jest jednostronne i~nie wymaga zatwierdzenia przez właściciela profilu. Aby wrócić do wypowiedzi osoby, która pomogła przy raporcie, wystarczy znać jej login.
 
 \begin{enumerate}
 \item Odszukaj autora, wybierz jego login i~sprawdź opis oraz historię wpisów.
@@ -123,7 +125,7 @@ W~przypadku problemów z~przesłaniem kilku plików sprawdź ustawienia PHP. Aby
 \clearpage
 \subsection{Publikacja i~zamykanie prośby}
 
-Poniższe czynności wykonuje autor zadania. W~odróżnieniu od publicznego postu prośba może zostać zamknięta bez usuwania opisu.
+Prośba służy do określenia zadania, przy którym autor potrzebuje pomocy. W~przypadku raportu może chodzić o~poprawienie zapytania SQL. Po uzyskaniu rozwiązania autor może zamknąć ogłoszenie i~zachować jego opis na później.
 
 \begin{enumerate}
 \item Otwórz „Moje prośby” i~rozwiń „Dodaj prośbę”. Wprowadź tytuł do 50 znaków, opis zadania oraz opcjonalnie wykorzystywane technologie.
@@ -132,9 +134,11 @@ Poniższe czynności wykonuje autor zadania. W~odróżnieniu od publicznego post
 \item Jeśli zadanie ponownie wymaga pomocy, wybierz „Otwórz ponownie”. Przycisku „Usuń” użyj wyłącznie wtedy, gdy chcesz trwale usunąć ogłoszenie.
 \end{enumerate}
 
+Jeżeli problem z~raportem powróci, otwórz ponownie istniejącą prośbę i~uzupełnij opis o~nowe okoliczności. W~ten sposób deweloperzy zobaczą jedno aktualne zadanie zamiast kilku ogłoszeń dotyczących tego samego błędu.
+
 \subsection{Kontakt z~autorem zlecenia}
 
-Rozmowę można rozpocząć z~poziomu profilu lub otwartej prośby. W~drugim wariancie potrzebne jest konto dewelopera, moderatora albo administratora.
+Rozmowę można rozpocząć z~poziomu profilu lub otwartej prośby. W~drugim wariancie potrzebne jest konto dewelopera, moderatora albo administratora. Poniższe kroki pokazują, jak nawiązać kontakt bez wyszukiwania loginu autora na liście użytkowników.
 
 \begin{enumerate}
 \item Na koncie innym niż konto autora otwórz „Zlecenia”. Wyszukaj temat i~kliknij „Napisz do autora”. Sprawdź login rozmówcy.
@@ -148,7 +152,7 @@ Wysłanie wiadomości nie zmienia stanu ogłoszenia. Po uzgodnieniu rozwiązania
 \clearpage
 \subsection{Składanie wniosku i~przyznawanie rangi}
 
-Osoba korzystająca z~konta o~podstawowych uprawnieniach może złożyć jeden aktywny wniosek. Rozpatrzenie wymaga drugiej sesji z~uprawnieniami moderatora lub administratora.
+Osoba korzystająca z~konta o~podstawowych uprawnieniach może złożyć jeden aktywny wniosek. Rozpatrzenie wymaga drugiej sesji z~uprawnieniami moderatora lub administratora. Warto pozostawić formularz wnioskodawcy i~kolejkę zgłoszeń w~osobnych oknach.
 
 \begin{enumerate}
 \item Na koncie \texttt{user} otwórz tablicę. W~kafelku „Zostań developerem” wybierz „Złóż wniosek”. Formularz można również otworzyć w~zakładce „Moje prośby”.
@@ -158,9 +162,11 @@ Osoba korzystająca z~konta o~podstawowych uprawnieniach może złożyć jeden a
 \item Odśwież widok wnioskodawcy. Po akceptacji w~menu pojawią się „Zlecenia”. Po odrzuceniu będzie można złożyć kolejny wniosek.
 \end{enumerate}
 
+Po przyznaniu rangi sprawdź na koncie wnioskodawcy, czy wśród zleceń widnieje otwarta prośba innej osoby. Własne zadania nadal znajdziesz w~zakładce „Moje prośby”, więc do tej próby wybierz ogłoszenie z~drugiego konta.
+
 \subsection{Moderowanie treści i~zarządzanie kontami}
 
-Zakres czynności zależy od rangi zalogowanej osoby. Do demonstracji usuwania należy używać wyłącznie zbędnych danych testowych.
+Zakres czynności zależy od rangi zalogowanej osoby. Do demonstracji usuwania należy używać wyłącznie zbędnych danych testowych. Przed rozpoczęciem próby zanotuj login właściciela wpisu i~ustal, które z~jego treści powinny pozostać dostępne.
 
 \begin{enumerate}
 \item Zaloguj się jako moderator. Otwórz konkretny wpis i~rozwiń dyskusję. Upewnij się, czy usuwany ma być komentarz, czy post wraz z~odpowiedziami.
@@ -171,4 +177,4 @@ Zakres czynności zależy od rangi zalogowanej osoby. Do demonstracji usuwania n
 \item Aby trwale usunąć konto, wybierz „Usuń konto”. Przeczytaj ostrzeżenie i~potwierdź jedynie wtedy, gdy chcesz usunąć całą aktywność wraz z~korespondencją obu stron.
 \end{enumerate}
 
-Do czasowego odebrania dostępu służy blokada. Odblokowanie przywraca możliwość logowania, zachowując dotychczasową rangę i~treści.
+Do czasowego odebrania dostępu służy blokada. Odblokowanie przywraca możliwość logowania, zachowując dotychczasową rangę i~treści. Po trwałym usunięciu konta jego wcześniejszych wiadomości nie odczyta również druga strona rozmowy.

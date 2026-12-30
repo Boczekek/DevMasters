@@ -1,10 +1,10 @@
 \chapter{Testy i~weryfikacja}
-Plan obejmuje 15 wymagań funkcjonalnych, 8~niefunkcjonalnych i~8~jakościowych. Dla każdej próby określono oczekiwany efekt.\footnote{Plan i~układ protokołu przygotowano z~pomocą Codex.}
+Plan obejmuje 15 wymagań funkcjonalnych, 8~niefunkcjonalnych i~8~jakościowych. Każdej próbie przypisano oczekiwany efekt, z~którym po jej wykonaniu będzie można porównać zachowanie aplikacji.\footnote{Plan i~układ protokołu przygotowano z~pomocą Codex.}
 \section{Strategia testów}
-Próby wymagają oddzielnych sesji autora, rozmówcy i~osoby spoza rozmowy oraz kont moderatora i~administratora. Operacje usuwania zaplanowano na kopii bazy demonstracyjnej.
+Próby wymagają oddzielnych sesji autora, rozmówcy i~osoby spoza rozmowy oraz kont moderatora i~administratora. Operacje usuwania zaplanowano na kopii bazy demonstracyjnej. Pozwala to odtworzyć stan początkowy przed kolejną próbą.
 
 \section{Scenariusze weryfikacyjne}
-Te same treści są dostępne w~różnym zakresie zależnie od roli uczestnika (tabela~\ref{tab:operacje}). Przed usunięciem konta należy wybrać niezależny wpis kontrolny innej osoby.
+Te same treści są dostępne w~różnym zakresie zależnie od roli uczestnika (tabela~\ref{tab:operacje}). Przed usunięciem konta należy wybrać niezależny wpis kontrolny innej osoby. Jego obecność po operacji pozwoli sprawdzić, czy usuwanie objęło wyłącznie powiązane dane.
 \begin{table}[H]
 \centering
 \caption{Próby funkcjonalne z~udziałem kilku kont}\label{tab:operacje}
@@ -50,7 +50,7 @@ WJ07, WJ08 & Edycja tematu ze zlecenia i~naciśnięcie Enter w~polu kodu. & Moż
 \sourcetab{plan na podstawie wymagań niefunkcjonalnych i~jakościowych, opracowany z~pomocą Codex}
 \end{table}
 
-Przewijanie długiego wiersza wewnątrz bloku kodu jest dopuszczalne w~próbie WJ02. Kryterium dotyczy przesuwania całej strony wraz z~menu i~treścią postów.
+W~próbie WJ02 należy odróżnić przewijanie długiego wiersza kodu od przesuwania całej strony. Jeżeli podczas czytania zapytania SQL użytkownik przesuwa jedynie zawartość bloku kodu, a~menu i~tekst postu pozostają na miejscu, taki układ spełnia kryterium.
 \clearpage
 \section{Dokumentowanie przebiegu i~wyników testów}
 Każdej próbie odpowiada osobny zapis w~protokole. Identyfikator wymagania wraz z~numerem powtórzenia pozwala odróżnić pierwszą obserwację od sprawdzenia wykonanego po poprawce. Dla każdej próby przewidziano następujące informacje:

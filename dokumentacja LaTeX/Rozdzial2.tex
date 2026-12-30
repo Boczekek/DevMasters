@@ -18,8 +18,6 @@ Jeżeli raport stanowi część wspólnego projektu, rozmowę można prowadzić 
 
 Na serwerze Python Discord można skorzystać z~kanału poświęconego wybranemu zagadnieniu lub utworzyć osobny wpis na forum pomocy. W~drugim przypadku użytkownik podaje tytuł, opisuje trudność i~może dobrać tagi \parencite{pythonDiscord}. Administratorzy serwerów mogą ustalać zasady publikacji i~zestaw oznaczeń dostępnych na danym forum \parencite{discordForum}.\footnote{Porównanie dotyczy organizacji pomocy na serwerze Python Discord. Inne społeczności mogą stosować odmienne zasady oraz dodatkowe narzędzia.}
 
-Sposób zamykania zadań zależy od zasad przyjętych na serwerze.
-
 \clearpage
 \subsection{Porównanie przebiegu współpracy}
 
@@ -84,7 +82,7 @@ WF15 & Moderator i~administrator mogą blokować i~odblokowywać konta niższej 
 \end{tabular}
 \sourcetab{opracowanie własne na podstawie projektu DevMasters}
 \end{table}
-Rozróżnienie między rolą a~autorstwem jest szczególnie ważne dla WF04 i~WF05. Ranga dewelopera daje wgląd w~cudze ogłoszenia, ale prawo do zmiany opisu zachowuje autor.
+Rozróżnienie między rolą a~autorstwem jest szczególnie ważne dla WF04 i~WF05. Ranga dewelopera daje wgląd w~cudze ogłoszenia, ale prawo do zmiany opisu zachowuje autor. Może on również zamknąć prośbę, gdy otrzyma wystarczającą odpowiedź.
 
 \clearpage
 \section{Wymagania niefunkcjonalne}
@@ -155,7 +153,6 @@ Konto użytkownika i~każde jego ogłoszenie łączy stały identyfikator. Przy 
 
 W~modelu kontroli dostępu opartej na rolach uprawnienia przypisuje się rolom, które następnie przydziela się użytkownikom \parencite{rbac1992}. W~DevMasters po zaakceptowaniu wniosku przez moderatora serwer odczytuje nową rangę przy następnym żądaniu wnioskodawcy.
 
-
 Przeglądarka korzysta z~usług aplikacji, która pośredniczy w~dostępie do bazy. Na diagramie komponentów UML strzałki prowadzą do elementów, od których zależy dany moduł (rys.~\ref{fig:komp}) \parencite{UML}.
 
 \begin{figure}[H]
@@ -173,7 +170,7 @@ Przeglądarka korzysta z~usług aplikacji, która pośredniczy w~dostępie do ba
 \sourcefig{opracowanie na podstawie struktury aplikacji DevMasters}
 \end{figure}
 
-
+Gdy autor zamyka prośbę, przeglądarka przekazuje serwerowi identyfikator zadania. Skrypt PHP sprawdza, czy zadanie należy do zalogowanej osoby, a~następnie zmienia jego stan w~bazie. Przy kolejnym pobraniu listy deweloper widzi już tylko pozostałe otwarte zlecenia.
 
 \clearpage
 \section{Wybór stosu technologicznego}
@@ -204,6 +201,4 @@ Apache i~XAMPP & Środowisko lokalne & Udostępnianie aplikacji pod adresem loka
 \sourcetab{opracowanie na podstawie kodu i~dokumentacji \parencite{phpMysqli,jqGet,xamppWin,lucide}}
 \end{table}
 
-Model relacyjny pozwala opisać dane niezależnie od sposobu ich fizycznego przechowywania \parencite{codd1970}. W~portalu ma to znaczenie choćby przy wyświetlaniu wpisu, którego treść, autor i~reakcje są przechowywane oddzielnie.
-
-Do obsługi bazy MariaDB z~poziomu PHP służy rozszerzenie MySQLi \parencite{phpMysqli}. Pakiet XAMPP udostępnia lokalnie serwer Apache, PHP i~MariaDB \parencite{xamppWin}.
+Model relacyjny pozwala opisać dane niezależnie od sposobu ich fizycznego przechowywania \parencite{codd1970}. W~portalu ma to znaczenie choćby przy wyświetlaniu wpisu, którego treść, autor i~reakcje są przechowywane oddzielnie. Do obsługi bazy MariaDB z~poziomu PHP służy rozszerzenie MySQLi \parencite{phpMysqli}. Pakiet XAMPP udostępnia lokalnie serwer Apache, PHP i~MariaDB \parencite{xamppWin}.

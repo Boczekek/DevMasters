@@ -6,9 +6,7 @@ W~portalu DevMasters autor postu może prowadzić publiczną dyskusję, a~autor 
 
 Aplikację przygotowano do uruchomienia w~środowisku PHP z~rozszerzeniem MySQLi i~serwerem MariaDB. Plik \texttt{index.php} rozpoczyna sesję i~odczytuje z~bazy bieżącą rangę użytkownika. Następnie ustala, czy użytkownik ma dostęp do wybranej strony. Dzięki temu po zmianie rangi nowe uprawnienia obowiązują od następnego żądania.
 
-Podział programu na moduły można oprzeć na decyzjach projektowych, które mogą się zmienić \parencite{parnas1972}. Przykładowo konfigurację połączenia i~wykonywanie zapytań skupiono w~pliku \texttt{dbconfig.php}. Zmiana adresu serwera bazy wymaga wtedy edycji jednego pliku.
-
-Funkcja \texttt{queryDB()} przyjmuje instrukcję SQL i~listę parametrów. Połączenie wykorzystuje kodowanie \texttt{utf8mb4} (rys.~\ref{fig:sql}).
+Podział programu na moduły można oprzeć na decyzjach projektowych, które mogą się zmienić \parencite{parnas1972}. Przykładowo konfigurację połączenia i~wykonywanie zapytań skupiono w~pliku \texttt{dbconfig.php}. Zmiana adresu serwera bazy wymaga wtedy edycji jednego pliku. Funkcja \texttt{queryDB()} przyjmuje instrukcję SQL i~listę parametrów. Połączenie wykorzystuje kodowanie \texttt{utf8mb4} (rys.~\ref{fig:sql}).
 
 \kadr{sql}{Nawiązanie połączenia i~wykonanie instrukcji z~parametrami}{dbconfig.php}
 
@@ -21,7 +19,7 @@ Przykładowy przebieg współpracy rozpoczyna się od opublikowania prośby o~po
 
 W~widoku „Moje prośby” autor widzi własne zgłoszenia z~informacją o~ich stanie. W~widoku „Zlecenia” deweloper widzi otwarte zadania pozostałych osób. Oba widoki korzystają z~jednego rekordu. Po zamknięciu prośby przez autora zadanie znika z~listy otwartych zleceń, a~autor może je później ponownie udostępnić.
 
-Po zapisaniu prośby deweloper może odczytać ją w~osobnej sesji. Diagram sekwencji obejmuje wymianę żądań po zalogowaniu obu osób (rys.~\ref{fig:seq}).
+Po zapisaniu prośby deweloper może odczytać ją w~osobnej sesji. Diagram sekwencji obejmuje wymianę żądań po zalogowaniu obu osób (rys.~\ref{fig:seq}). Każde żądanie pochodzi z~sesji konkretnego użytkownika, co pozwala ustalić, kto publikuje zadanie, a~kto na nie odpowiada.
 
 \begin{figure}[H]
 \centering
@@ -76,7 +74,7 @@ W~tabelach \texttt{follows} i~\texttt{messages} oba klucze obce wskazują konta 
 
 Przy usunięciu postu reguła \texttt{ON DELETE CASCADE} powoduje usunięcie powiązanych komentarzy i~polubień. Dla próśb oraz zgłoszeń kolejność operacji określa skrypt obsługi kont, który najpierw usuwa wpisy zależne, a~dopiero później konto. Oba rozwiązania zapobiegają pozostawieniu treści bez powiązania z~istniejącym rekordem nadrzędnym \parencite{foreignKeys}.
 
-Nazwa i~typ załącznika są zapisane w~tabeli \texttt{attachments} obok zawartości pliku w~kolumnie typu \texttt{MEDIUMBLOB}. Usunięcie wiadomości lub postu usuwa również powiązane pliki.
+Tabela \texttt{attachments} przechowuje nazwę i~typ pliku oraz jego zawartość w~kolumnie typu \texttt{MEDIUMBLOB}. Powiązanie pliku z~postem lub wiadomością określa, kto może go pobrać. Usunięcie tej treści usuwa również jej załączniki.
 
 \clearpage
 \section{Budowa strony internetowej}
@@ -125,15 +123,11 @@ Podobnie działa obserwowanie profilu. W~tym przypadku obie wartości dotyczą k
 
 Przy składaniu wniosku o~rangę dewelopera aplikacja sprawdza aktualną rangę i~stan wcześniejszego zgłoszenia. Zmiana stanu z~0 na~1 oraz dodanie wniosku należą do tej samej transakcji. Kolejna próba złożenia wniosku przy stanie~1 nie spełnia warunku aktualizacji konta.
 
-Podczas rozpatrywania wniosku aplikacja blokuje wybrany rekord do końca transakcji i~odczytuje z~niego identyfikator wnioskodawcy. Akceptacja nadaje rangę~2 i~ustawia stan zgłoszenia na~2. Odrzucenie pozostawia rangę~1 i~przywraca stan~0. W~obu przypadkach wniosek znika z~kolejki. Jeżeli aktualizacja konta się nie powiedzie, wycofanie transakcji przywraca usunięty wpis.
-
-Blokada rekordu na czas transakcji ogranicza ryzyko równoczesnego rozpatrzenia tego samego wniosku przez dwie osoby (rys.~\ref{fig:decyzja}) \parencite{dbTx}.
+Podczas rozpatrywania wniosku aplikacja blokuje wybrany rekord do końca transakcji i~odczytuje z~niego identyfikator wnioskodawcy. Akceptacja nadaje rangę~2 i~ustawia stan zgłoszenia na~2. Odrzucenie pozostawia rangę~1 i~przywraca stan~0. W~obu przypadkach wniosek znika z~kolejki. Jeżeli aktualizacja konta się nie powiedzie, wycofanie transakcji przywraca usunięty wpis. Blokada rekordu na czas transakcji ogranicza ryzyko równoczesnego rozpatrzenia tego samego wniosku przez dwie osoby (rys.~\ref{fig:decyzja}) \parencite{dbTx}.
 
 \kadr{decyzja}{Obsługa decyzji moderatora w~ramach transakcji}{actions.php}
 
-Serwer pobiera identyfikator wnioskodawcy z~zapisanego zgłoszenia. Transakcję zatwierdza dopiero po zmianie danych konta.
-
-Odrzucenie zgłoszenia pozwala ponownie złożyć wniosek. Aktualny schemat nie przechowuje historii odrzuconych wniosków ani uzasadnień decyzji. Stan~0 informuje jedynie, że użytkownik nie ma aktywnego zgłoszenia.
+Po odrzuceniu wniosku konto wraca do stanu, w~którym użytkownik może ponownie ubiegać się o~rangę dewelopera. Na podstawie samej wartości~0 nie da się więc ustalić, czy dana osoba składała już wniosek. W~bazie nie ma historii odmów ani ich uzasadnień.
 
 \clearpage
 \section{Przesyłanie danych}
@@ -148,7 +142,7 @@ Token służy do powiązania formularza z~sesją, w~której został utworzony. W
 
 Metoda \texttt{jQuery.get()} pobiera fragment dokumentu bez ponownego ładowania całej strony \parencite{jqGet}. Skrypt porównuje identyfikator ostatniej wiadomości w~odpowiedzi z~identyfikatorem ostatniego wyświetlonego wpisu. Przy różnicy odświeża obszar historii, pozostawiając formularz bez zmian. Kolejne wywołanie jest planowane po zakończeniu poprzedniego żądania. W~ukrytej karcie pobieranie zostaje wstrzymane.
 
-Działanie klawisza Enter zależy od tego, w~którym polu znajduje się kursor (rys.~\ref{fig:enter}).
+W~komunikatorze użytkownik może wpisywać zarówno krótkie odpowiedzi, jak i~wielowierszowe fragmenty programu. Aby naciśnięcie klawisza Enter podczas pisania kodu nie wysłało niedokończonej wiadomości, skrypt rozróżnia oba pola (rys.~\ref{fig:enter}).
 
 \kadr{enter}{Obsługa klawisza Enter w~komunikatorze}{js/app.js}
 
@@ -175,45 +169,53 @@ Usunięcie konta obejmuje jego posty wraz z~dyskusjami, komentarze pod innymi wp
 
 \clearpage
 \section{Interfejs użytkownika}
-Przykład z~raportem sprzedaży pokazuje drogę od publikacji pytania do rozmowy z~deweloperem.
+\begingroup
+\setlength{\intextsep}{7pt}
+\captionsetup[figure]{skip=6pt}
+W~przykładzie z~raportem sprzedaży autor najpierw pyta na tablicy, dlaczego wyniki zapytania SQL się powtarzają. Gdy potrzebuje pomocy przy poprawieniu raportu, publikuje prośbę. Szczegóły rozwiązania omawia już z~deweloperem w~prywatnej rozmowie.
 \subsection{Logowanie i~nawigacja}
 
-Ekran logowania umożliwia przejście do rejestracji lub powrót na tablicę (rys.~\ref{fig:login}). Po błędzie rejestracji trzeba ponownie podać hasło.
+Osoba przeglądająca tablicę jako gość może przejść do formularza logowania (rys.~\ref{fig:login}). Z~tego miejsca może też wrócić do wpisów lub założyć konto. Jeśli rejestracja się nie powiedzie, przy kolejnej próbie trzeba ponownie podać hasło.
 
-\widok[.71]{login}{Ekran logowania z~odsyłaczem do rejestracji}
+\widok[.49]{login}{Ekran logowania z~odsyłaczem do rejestracji}
 
-Po zalogowaniu można opublikować post lub wystąpić o~rangę dewelopera (rys.~\ref{fig:feed}). Stan wysłanego wniosku jest widoczny w~zakładce „Moje prośby”.
+Po zalogowaniu nad listą wpisów pojawia się formularz publikacji postu. Obok tablicy użytkownik widzi zaproszenie do złożenia wniosku o~rangę dewelopera (rys.~\ref{fig:feed}). Stan wniosku może sprawdzić w~zakładce „Moje prośby”.
 
-\widok[.78]{feed}{Tablica z~zaproszeniem do złożenia wniosku o~rangę dewelopera}
+\widok[.55]{feed}{Tablica z~zaproszeniem do złożenia wniosku o~rangę dewelopera}
+
+Autor pytania o~raport może zatem rozpocząć dyskusję od razu po zalogowaniu. O~dodatkową rangę warto wystąpić dopiero wtedy, gdy użytkownik chce również przeglądać otwarte zlecenia innych osób i~oferować im pomoc.
 
 \clearpage
 \subsection{Profil i~publiczna dyskusja}
 
-Profil łączy opis autora z~historią jego wpisów (rys.~\ref{fig:profile}). Obserwowanie ułatwia powrót do publikacji wybranej osoby. Rozmowę prywatną można rozpocząć niezależnie od obserwowania.
+Profil łączy opis autora z~historią jego wpisów (rys.~\ref{fig:profile}). Po rozpoczęciu obserwowania danej osoby jej wpisy można znaleźć w~zakładce „Obserwowani”. Rozmowę prywatną można rozpocząć niezależnie od obserwowania.
 
-\widok[.81]{profile}{Profil obserwowanej osoby i~lista jej wpisów}
+\widok[.65]{profile}{Profil obserwowanej osoby i~lista jej wpisów}
 
-W~dyskusji o~raporcie deweloper dopytuje o~sposób łączenia tabel (rys.~\ref{fig:post}). Oznaczenie „Lubisz” pozwala rozpoznać własną reakcję również bez rozróżniania kolorów.
+W~dyskusji o~raporcie deweloper dopytuje o~sposób łączenia tabel (rys.~\ref{fig:post}). Oznaczenie „Lubisz” pozwala rozpoznać własną reakcję również bez rozróżniania kolorów. Treść komentarza pozostaje widoczna dla kolejnych czytelników wpisu.
 
-\widok[.57]{post}{Post z~polubieniem i~odpowiedzią dewelopera}
+\widok[.45]{post}{Post z~polubieniem i~odpowiedzią dewelopera}
+
+Pytanie o~sposób łączenia tabel wskazuje autorowi, jakich informacji brakuje w~opisie problemu. Jeśli dopisze je w~komentarzu, skorzystają z~nich także inne osoby, które zechcą zaproponować rozwiązanie.
 
 \subsection{Prośby i~zlecenia}
 
-Autor może zmienić opis zadania lub zakończyć poszukiwanie pomocy. Formularz edycji rozwija się pod wybraną prośbą (rys.~\ref{fig:mine}). Po zamknięciu ogłoszenie pozostaje na liście autora.
+Autor może zmienić opis zadania lub zakończyć poszukiwanie pomocy. Formularz edycji rozwija się pod wybraną prośbą (rys.~\ref{fig:mine}). Po zamknięciu ogłoszenie pozostaje na liście autora. W~razie potrzeby autor może je ponownie otworzyć.
 
-\widok[.9]{mine}{Widok autora otwartej prośby}
+\widok[.76]{mine}{Widok autora otwartej prośby}
 
 Deweloper widzi to samo zadanie wśród otwartych zleceń (rys.~\ref{fig:jobs}). Przycisk „Napisz do autora” otwiera rozmowę i~wstawia do pola wiadomości tytuł prośby. Deweloper może go uzupełnić lub usunąć przed wysłaniem.
 
-\widok[.9]{jobs}{Lista zleceń dostępnych dla dewelopera}
+\widok[.81]{jobs}{Lista zleceń dostępnych dla dewelopera}
+
+Tytuł przeniesiony do wiadomości pomaga autorowi rozpoznać zadanie, nawet gdy opublikował kilka podobnych próśb. Samo otwarcie rozmowy nie zamyka ogłoszenia, więc do czasu decyzji autora mogą na nie odpowiedzieć także inni deweloperzy.
 
 \clearpage
 \subsection{Wiadomości prywatne}
 
-Wiadomości dwóch osób tworzą jeden wątek, nawet jeśli dotyczą kilku zleceń. Tytuł prośby pozwala rozpoznać, którego zadania dotyczy odpowiedź (rys.~\ref{fig:chat}).
+Wiadomości dwóch osób tworzą jeden wątek, nawet jeśli dotyczą kilku zleceń. Tytuł prośby pozwala rozpoznać, którego zadania dotyczy odpowiedź (rys.~\ref{fig:chat}). W~przykładzie z~raportem dalsza wymiana dotyczy już treści zapytania SQL.
 
 \widok{chat}{Historia rozmowy o~raporcie sprzedaży}
-
 
 Własne wiadomości są wyrównane do prawej krawędzi, a~wypowiedzi rozmówcy do lewej. Przy każdej wiadomości widnieje czas wysłania. Gdy w~trakcie przeglądania starszych ustaleń nadejdzie odpowiedź, użytkownik może dokończyć lekturę bez ponownego szukania miejsca, w~którym ją przerwał.
 
@@ -238,9 +240,11 @@ Ikony pochodzą z~pakietu \texttt{lucide-static} w~wersji 0.468.0. Bibliotekę L
 
 Panel zgłoszeń zawiera wnioski o~przyznanie rangi dewelopera. Przed podjęciem decyzji moderator może odczytać opis doświadczenia i~wykaz technologii oraz przejść do profilu wnioskodawcy (rys.~\ref{fig:decision}).
 
-\widok[.88]{decision}{Wniosek oczekujący na decyzję moderatora}
+\widok[.8]{decision}{Wniosek oczekujący na decyzję moderatora}
 
 W~widoku „Użytkownicy” (rys.~\ref{fig:users}) przy koncie widnieje jego stan. Zależnie od stanu można wybrać „Zablokuj” lub „Odblokuj”. Osobny przycisk „Usuń konto” wywołuje ostrzeżenie o~trwałej utracie danych.
 
-\widok[.9]{users}{Lista kont widoczna dla administratora}
+\widok[.76]{users}{Lista kont widoczna dla administratora}
 
+O~wyborze działania decyduje między innymi to, czy użytkownik ma w~przyszłości odzyskać dostęp do konta. Po cofnięciu blokady może wrócić do wcześniejszych rozmów. Usunięcie konta powoduje utratę tej korespondencji również po stronie rozmówców.
+\endgroup
